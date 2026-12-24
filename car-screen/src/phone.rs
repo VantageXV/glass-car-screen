@@ -149,6 +149,9 @@ pub struct Phone {
     radio: Mutex<(String, u64)>,
     /// The page shows the radio's on demand episodes, so the game is to list them.
     demand: AtomicBool,
+    /// The game's own TV, and what it is asked for: a channel's id, nothing for any, or "off"; and how loud, in percent.
+    pub tv: crate::tv::Tv,
+    channel: Mutex<(String, u64)>,
     /// The last orders for the car itself, each with its number.
     vehicle: Mutex<Orders>,
     /// The stations' pictures, from the game. They are never saved.
@@ -164,7 +167,7 @@ fn radio_order(c: &str) -> bool {
 
 impl Phone {
     pub fn new(tools: Tools) -> Self {
-        Self { tools, events: Hub::default(), audio: Hub::default(), screens: Default::default(), shared: Mutex::default(), game: Mutex::default(), sound: AtomicBool::new(false), brightness: AtomicU64::new(100), volume: AtomicU64::new(100), fps: AtomicU64::new(30), power: AtomicBool::new(true), typing: AtomicBool::new(false), local: AtomicBool::new(false), web_playing: AtomicBool::new(false), radio: Mutex::default(), demand: AtomicBool::new(false), vehicle: Mutex::new(Orders::new()), stations: Mutex::default() }
+        Self { tools, events: Hub::default(), audio: Hub::default(), screens: Default::default(), shared: Mutex::default(), game: Mutex::default(), sound: AtomicBool::new(false), brightness: AtomicU64::new(100), volume: AtomicU64::new(100), fps: AtomicU64::new(30), power: AtomicBool::new(true), typing: AtomicBool::new(false), local: AtomicBool::new(false), web_playing: AtomicBool::new(false), radio: Mutex::default(), demand: AtomicBool::new(false), tv: Default::default(), channel: Mutex::new(("off".into(), 0)), vehicle: Mutex::new(Orders::new()), stations: Mutex::default() }
     }
 
     fn set_status(&self, s: Status) {
@@ -206,7 +209,9 @@ impl Phone {
         let r = self.radio.lock().unwrap();
         let playing = self.shared.lock().unwrap().media.as_ref().is_some_and(|m| m["playing"] == true) || self.web_playing.load(Ordering::Relaxed);
         let car = self.vehicle.lock().unwrap().json();
-        json!({"vehicle": car, "brightness": self.brightness.load(Ordering::Relaxed), "radio": r.0, "n": r.1, "playing": playing, "volume": self.volume.load(Ordering::Relaxed), "typing": self.typing.load(Ordering::Relaxed), "fps": self.fps(), "power": self.power.load(Ordering::Relaxed), "demand": self.demand.load(Ordering::Relaxed)})
+        let tv = self.channel.lock().unwrap();
+        let channel = if self.power.load(Ordering::Relaxed) { tv.0.as_str() } else { "off" };
+        json!({"tv": channel, "tvvolume": tv.1, "vehicle": car, "brightness": self.brightness.load(Ordering::Relaxed), "radio": r.0, "n": r.1, "playing": playing, "volume": self.volume.load(Ordering::Relaxed), "typing": self.typing.load(Ordering::Relaxed), "fps": self.fps(), "power": self.power.load(Ordering::Relaxed), "demand": self.demand.load(Ordering::Relaxed)})
     }
 
     /// Whether the game's own picture is HDR, if it says so.
@@ -307,6 +312,11 @@ impl Phone {
                     let mut r = self.radio.lock().unwrap();
                     *r = (c.into(), r.1 + 1);
                     println!("to the game: radio {c}, number {}", r.1);
+                }
+            }
+            Some("tv") => {
+                if let (Some(c), Some(v)) = (crate::tv::order(&v["channel"]), v["volume"].as_u64()) {
+                    *self.channel.lock().unwrap() = (c, v.min(100));
                 }
             }
             Some("demand") => self.demand.store(v["on"] == true, Ordering::Relaxed),

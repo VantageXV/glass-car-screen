@@ -48,14 +48,20 @@ window.carLink = ({ H, $, S, A, P, I, C, art, pill, esc, views, act, draw, toast
   const own = carRead('carweb', []).filter(w => w?.id && w.url);
   let webs = carRead('carwebs', ['web.youtube', 'web.spotify', 'map', BROWSER, 'car']);
   if (!localStorage.carmaps) { localStorage.carmaps = '1'; if (!webs.includes('map')) webs.splice(2, 0, 'map'); } // new in 0.23, once
+  if (!localStorage.cartv) { localStorage.cartv = '1'; if (!webs.includes('tv')) {
+    webs.splice(3, 0, 'tv');
+    // Home has room for five in the car. The browser is in the dock too, so it is what makes room.
+    const i = webs.indexOf(BROWSER), j = webs.indexOf('car');
+    if (j == 5 && i >= 0 && i < 5) [webs[i], webs[j]] = ['car', BROWSER];
+  } } // new in 0.31, once
   const web = a => WEB[a] || own.find(w => w.id == a);
   THUMB['web.youtube'] = THUMB[FIRST[0]]; THUMB['web.spotify'] = THUMB[FIRST[1]];
   const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
   const keepWebs = () => { localStorage.carweb = JSON.stringify(own); localStorage.carwebs = JSON.stringify(webs); list(); };
   for (const a of Object.keys(A)) if (a != 'radio') delete A[a];
   const nameWebs = () => { for (const a of [...BUILT, ...own.map(w => w.id)]) { names[a] = web(a).name; A[a] = [esc(names[a]), '', '', '']; } };
-  A.car = ['Telemetry', 'gauge', '#3b5bb5', '']; A.map = ['Maps', 'map', '#1f8a70', ''];
-  names.map = 'Maps';
+  A.car = ['Telemetry', 'gauge', '#3b5bb5', '']; A.map = ['Maps', 'map', '#1f8a70', '']; A.tv = ['TV', 'tv', '#a8324f', ''];
+  names.map = 'Maps'; names.tv = 'TV';
   names.fn = 'Car controls';
   nameWebs();
   Object.assign(S, { apps: [], view: 'home', src: 'phone', on: false });
@@ -89,13 +95,16 @@ window.carLink = ({ H, $, S, A, P, I, C, art, pill, esc, views, act, draw, toast
     if (th) return `<div class="ic" style="overflow:hidden;background:linear-gradient(160deg,${th[0]})"><svg viewBox="0 0 48 48" style="width:100%;height:100%;font-size:1em" aria-hidden="true">${th[1]}</svg></div>`;
     const w = isWeb(a) && web(a);
     if (w) return `<div class="ic" style="background:${C2[(w.hue ?? hash(hostOf(w.url))) % C2.length]}">${w.icon && P[w.icon] ? I(w.icon) : `<b style="font-size:2.4em;font-weight:600">${esc((hostOf(w.url)[0] || '?').toUpperCase())}</b>`}</div>`;
-    const k = KNOWN[a] || (a == 'car' && ['gauge', '#3b5bb5']) || (a == 'map' && ['map', '#1f8a70']) || (a == 'radio' && ['radio', '#d9622b']);
+    const k = KNOWN[a] || (a == 'car' && ['gauge', '#3b5bb5']) || (a == 'map' && ['map', '#1f8a70']) || (a == 'tv' && ['tv', '#a8324f']) || (a == 'radio' && ['radio', '#d9622b']);
     const c = k ? k[1] : `hsl(${hash(a) % 360} 45% 38%)`;
     return `<div class="ic" style="background:${c}">${k ? I(k[0]) : `<b style="font-size:2.4em;font-weight:600">${esc([...nameOf(a)][0].toUpperCase())}</b>`}</div>`;
   };
   const air = () => S.src == 'radio' && S.on; // the game's radio is what plays
   const cast = () => { const d = game.demand; return air() && d?.now && d.of ? d : null; }; // and of it, an on demand episode
+  /** The TV is what is heard, or nothing else could be. */
+  const telly = () => tv.on() && (tv.loud() || S.src != 'radio' && !media.title);
   H.now = () => {
+    if (telly()) return { t: tv.name(), a: tv.plays() ? tv.words() + ' on TV' : tv.words(), p: 0, on: tv.loud(), app: 'tv', hue: hash(tv.name()) % 7 };
     if (S.src == 'radio') {
       const { station = 'Game radio', title, artist } = game.radio || {};
       return { t: title || station, a: cast() && title ? artist || 'On demand' : title ? [artist, station].filter(Boolean).join(' on ') : artist || (game.radio?.station ? 'Game radio' : ''), p: 0, on: S.on, app: 'radio', hue: hash(station) % 7, pic: logo() };
@@ -228,7 +237,7 @@ window.carLink = ({ H, $, S, A, P, I, C, art, pill, esc, views, act, draw, toast
     `<div class="li">${H.icon(a)}<div><b>${A[a][0]}</b></div>${added.includes(a) ? pill('Added', 'rm:' + a, 1) : pill('Add', 'add:' + a)}</div>`).join('')
     || '<p class="empty">No apps on your phone match that search.</p>';
   views.add = () => {
-    if (local()) return `<div class="bar"><h2>Add apps</h2></div><div class="g scr"><div class="li"><div><b>Add a website</b><small>Type its address, or open it in Browser and press Add as app</small></div></div><div class="li"><input type="search" id="newsite" data-k="newsite" placeholder="example.com" aria-label="Website address" style="flex:1;width:auto">${pill('Add', 'site', 1)}</div>${[...BUILT, 'map', 'car', ...Object.keys(A).filter(guests.is)].filter(a => !webs.includes(a)).map(a => `<div class="li">${H.icon(a)}<div><b>${A[a][0]}</b></div>${pill('Add', 'addweb:' + a)}</div>`).join('')}</div>`;
+    if (local()) return `<div class="bar"><h2>Add apps</h2></div><div class="g scr"><div class="li"><div><b>Add a website</b><small>Type its address, or open it in Browser and press Add as app</small></div></div><div class="li"><input type="search" id="newsite" data-k="newsite" placeholder="example.com" aria-label="Website address" style="flex:1;width:auto">${pill('Add', 'site', 1)}</div>${[...BUILT, 'map', 'tv', 'car', ...Object.keys(A).filter(guests.is)].filter(a => !webs.includes(a)).map(a => `<div class="li">${H.icon(a)}<div><b>${A[a][0]}</b></div>${pill('Add', 'addweb:' + a)}</div>`).join('')}</div>`;
     if (!ready() || !loaded) return `<div class="bar"><h2>Add apps</h2></div>${ready() ? waiting() : say()}`;
     return `<div class="bar"><h2>Add apps</h2><input type="search" id="find" data-k="find" placeholder="Search your phone" aria-label="Search the apps on your phone" value="${esc(find)}">${pill('Play Store', 'go:store')}</div><div class="g scr">${rows()}</div>`;
   };
@@ -306,7 +315,7 @@ window.carLink = ({ H, $, S, A, P, I, C, art, pill, esc, views, act, draw, toast
   };
   const show = p => { use(p); S.view = p == STORE ? 'store' : p; };
   const mini = () => {
-    if (!ready() || away || ['recents', 'settings', 'bar', 'units', 'add', 'fn', 'map'].includes(S.view) || guests.is(S.view) || S.view.startsWith('set-') || (S.view == 'car' && !media.playing) || full == 'card' || lent || dsp.solo()) return '';
+    if (!ready() || away || ['recents', 'settings', 'bar', 'units', 'add', 'fn', 'map', 'tv'].includes(S.view) || guests.is(S.view) || S.view.startsWith('set-') || (S.view == 'car' && !media.playing) || full == 'card' || lent || dsp.solo()) return '';
     const m = appOf(S.view);
     return open.find(a => a != m && a != dsp.app() && a != dsp.capp()) || '';
   };
@@ -357,11 +366,13 @@ window.carLink = ({ H, $, S, A, P, I, C, art, pill, esc, views, act, draw, toast
     order('pause');
   };
   const tune = cmd => send({ op: 'radio', cmd });
-  act.tune = cmd => { if (cmd != 'off') { S.src = 'radio'; pause(); } tune(cmd); };
+  act.tune = cmd => { if (cmd != 'off') { S.src = 'radio'; pause(); tv.hush(); } tune(cmd); };
   const toPhone = () => { S.src = 'phone'; if (game.radio?.on) { tune('off'); asked = Date.now(); } };
   /** Never both at once: the phone started while the radio plays, or the radio has not gone off yet. */
   const oneOnly = () => {
     insist();
+    if (said && !pausing) tv.hush();
+    if (tv.loud() && game.radio?.on && Date.now() - asked > 2000) toPhone();
     // Something plays, so the panel and its button are for that, and not for a radio that is off.
     if (said && !pausing && S.src == 'radio' && !game.radio?.on) { S.src = 'phone'; draw(); }
     if (!said || pausing || !game.radio?.on) return;
@@ -373,12 +384,14 @@ window.carLink = ({ H, $, S, A, P, I, C, art, pill, esc, views, act, draw, toast
     if (!r) { S.src = 'phone'; return; }
     if (!r.on || (was?.on && was.station == r.station)) return;
     // On by itself, with the engine or on getting in, is not a choice.
-    if (Date.now() < back || (!was && said && !pausing)) return toPhone();
+    if (Date.now() < back || (!was && (tv.loud() || said && !pausing))) return toPhone();
+    tv.hush();
     S.src = 'radio';
     pause();
   };
-  act.pp = () => { if (S.src == 'radio') return act.tune(S.on ? 'off' : 'on'); if (!media.title) return; if (media.playing) return pause(); play(); toPhone(); media = { ...media, playing: true }; };
+  act.pp = () => { if (telly()) return act.tvmute(); if (S.src == 'radio') return act.tune(S.on ? 'off' : 'on'); if (!media.title) return; if (media.playing) return pause(); play(); toPhone(); media = { ...media, playing: true }; };
   act.step = d => {
+    if (telly()) return tv.step(d);
     const c = demand == 'on' && cast(), mine = c && c.list.find(e => e[0] == playingNow());
     if (mine) { // the show's next or previous episode
       const all = c.list.filter(e => e[1] == mine[1]), next = all[all.indexOf(mine) + (d > 0 ? 1 : -1)];
@@ -403,11 +416,11 @@ window.carLink = ({ H, $, S, A, P, I, C, art, pill, esc, views, act, draw, toast
 
   let all = [];
   function list() {
-    A.car[4] = A.map[4] = !local(); // on phone apps it always stays, so Edit has nothing to take off
+    A.car[4] = A.map[4] = A.tv[4] = !local(); // on phone apps it always stays, so Edit has nothing to take off
     if (local()) { S.apps = webs.filter(a => A[a]); return; }
     localStorage.carapps = JSON.stringify(added);
     S.apps = added.filter(a => all.includes(a));
-    S.apps.splice(3, 0, 'map', 'car'); // among the first five, which is what Home shows in the car
+    S.apps.splice(3, 0, 'map', 'tv', 'car'); // among the first five, which is what Home shows in the car
     S.apps.push(...Object.keys(A).filter(guests.is));
   }
   function setApps(l) {
@@ -684,9 +697,10 @@ input[type=range].grab{outline:.25em solid var(--good)!important;outline-offset:
   let sliding = 0;
   const clock = s => (s >= 3600 ? (s / 3600 | 0) + ':' + String((s / 60 | 0) % 60).padStart(2, '0') : s / 60 | 0) + ':' + String(s % 60 | 0).padStart(2, '0');
   const drawSeek = () => {
-    const c = cast();
+    const c = !telly() && cast();
     for (const d of [$('#s'), dsp.el]) d.classList.toggle('cast', !!c);
-    seek.style.visibility = S.src == 'radio' && !c ? 'hidden' : '';
+    seek.style.visibility = telly() || S.src == 'radio' && !c ? 'hidden' : '';
+    if (telly()) { $('#t1').textContent = $('#t2').textContent = ''; return; }
     if (S.src == 'radio' && !c) { $('#t1').textContent = $('#t2').textContent = ''; if (!S.on) $('#ta').textContent = ''; return; }
     const d = c ? c.of : media.dur || 0, place = c ? c.at : media.at, held = Date.now() < sliding;
     seek.max = Math.max(1, Math.round(d)); seek.disabled = !d || !c && media.seek === false;
@@ -832,6 +846,7 @@ input[type=range].grab{outline:.25em solid var(--good)!important;outline-offset:
     os.drawn(full);
     fn.paint();
     maps.drawn();
+    tv.drawn();
     guests.drawn();
     glass();
     drawMini();
@@ -899,7 +914,7 @@ input[type=range].grab{outline:.25em solid var(--good)!important;outline-offset:
   };
   setInterval(() => {
     oneOnly();
-    if (full == 'app' && !lent && !appOf(S.view)) setFull(''); // it was for the app that showed
+    if (full == 'app' && !lent && !appOf(S.view) && !(S.view == 'tv' && tv.on())) setFull(''); // it was for the app that showed
     if (big && !full && S.view != big) { big = ''; draw(); }
     dsp.idle();
     const on = air() || (ready() && media.title && media.playing);
@@ -907,13 +922,18 @@ input[type=range].grab{outline:.25em solid var(--good)!important;outline-offset:
     if (full) { if ((!ready() && full == 'app') || ((full == 'card' || lent) && !on && ++quiet > 6)) setFull(''); return; } // a gap between songs is not the end
     const fills = dsp.fills(), after = wait || (fills ? 6 : 0);
     if (!after || drag || S.view == 'bar' || dsp.solo() || Date.now() - touched < after * 1000) return;
+    if (S.view == 'tv') { if (tv.plays()) setFull('app'); return; }
     if (big || fills && on) { if (on && !dsp.music() && !dsp.split()) fillWithMusic(); return; }
     const a = ready() && appOf(S.view), video = clip() && a == media.app;
     if (game.panel && !video) return; // in use: a press would only wake it
     if (a && (video || !(on && !air() && a == media.app))) setFull('app'); // the app in use, unless it is the one playing music
   }, 500);
+  let wide = false; // full screen was asked for: a nudge of the pointer does not end it
   const woke = e => {
     if (drag) touched = Date.now();
+    if (e.type == 'keydown' && full && S.view == 'tv' && tv.key(e.key)) { e.preventDefault(); e.stopPropagation(); return; }
+    if (wide && (full || dsp.full()) && e.type == 'pointermove') return;
+    if (e.type != 'pointermove') wide = false;
     if (e.type == 'pointermove') {
       const at = e.screenX + ',' + e.screenY, moved = mouse && at != mouse; // a layout change alone also sends this
       mouse = at;
@@ -950,7 +970,7 @@ input[type=range].grab{outline:.25em solid var(--good)!important;outline-offset:
   let paced = 0;
   const pace = () => {
     const seen = screens.filter(s => s.app && s.cv.isConnected);
-    const video = seen.some(s => !s.web || site(s.app)?.m?.playing);
+    const video = tv.on() || seen.some(s => !s.web || site(s.app)?.m?.playing);
     const n = Math.max(fps.ui, video ? fps.video : 0, game.panel ? 24 : 0); // pressing a button at 8 a second feels broken
     if (n != paced) { paced = n; send({ op: 'fps', at: n }); }
     for (const s of screens) s.film(s.cv.isConnected ? fps.video : 1);
@@ -958,7 +978,7 @@ input[type=range].grab{outline:.25em solid var(--good)!important;outline-offset:
   setInterval(pace, 500);
   const dsp = window.carDisplays({ guest: a => guests.is(a),
     H, $, S, P, I, esc, pill, views, act, draw, toast, send, inCar, appOf, show, nameOf, ready, enter: () => enter(),
-    game: () => game, isOpen: a => a in slot, fill: () => { const on = air() || (ready() && !!media.title); if (on) fillWithMusic(); return on; }, big: () => !!big, watching: a => ready() && !!media.playing && !!media.video && media.app == a, isFull: () => !!full, wait: () => wait, dash: () => dash,
+    game: () => game, isOpen: a => a in slot, fill: () => { const on = air() || (ready() && !!media.title); if (on) fillWithMusic(); return on; }, big: () => !!big, watching: a => a == 'tv' ? tv.plays() : ready() && !!media.playing && !!media.video && media.app == a, isFull: () => !!full, wait: () => wait, dash: () => dash,
     leaveFull: () => { if (full) setFull(''); }, measure: () => measure(),
     /** The open app that was used before `a`; and none of those that don't show comes up by itself. */
     behind: a => open.find(x => x != a && x != dsp.app() && x != dsp.capp()), aside: () => { away = true; },
@@ -1012,10 +1032,16 @@ input[type=range].grab{outline:.25em solid var(--good)!important;outline-offset:
   const fn = window.carFunctions({ extra: () => guests.controls(), shown: () => [S.view, dsp.app()], mover: a => dsp.mover(a), $, P, I, esc, pill, views, act, draw, toast, send, sym: os.sym, game: () => game });
   const maps = window.carMaps({ sign: i => guests.sign(i, 'pin'), layers: () => guests.layers(), areas: () => guests.areas(), press: (g, p, b) => guests.press(g, p, b), $, P, S, I, esc, pill, views, act, draw, toast, send, units: os.units, icon: H.icon, volume: () => volume, fps: () => fps.ui, game: () => game,
     shown: () => [S.view, dsp.app()], mover: a => dsp.mover(a), pad: () => game.panel && (game.labels?.select || 'A').length < 2, enter: () => enter(), changed: () => drawHint() });
+  const tv = window.carTV({ $, P, I, esc, pill, views, act, draw, send, inCar, game: () => game, icon: H.icon, volume: () => volume, shown: () => [S.view, dsp.app()], mover: a => dsp.mover(a),
+    audible: () => game.power !== false && (game.hear ?? !!game.engine), quiet: () => { if (said || media.playing) pause(); toPhone(); }, changed: () => later(),
+    full: () => { wide = true; if (dsp.app() == 'tv') dsp.fill(); else setFull('app'); } });
+  let soon = 0; // (what draws may be what asked)
+  const later = () => { if (!soon) soon = setTimeout(() => { soon = 0; draw(); drawSeek(); }); };
   const dash = window.carCluster({ more: { ...fn.items, ...guests.kinds }, own: () => inCar && guests.own('cluster'), $, P, I, esc, pill, views, act, draw, toast, W: os.W, dial: os.dial, arrows: os.arrows, lamp: os.lamp, wiper: os.wiper, sym: os.sym, meter: os.meter, gauge: os.gauge,
     game: () => game, icon: H.icon, app: () => dsp.capp(), size: () => dsp.size2(), again: () => dsp.tell(), appGone: () => dsp.uncap(),
     /** What plays, or what was playing before it was paused. */
     now: () => {
+      if (telly()) return { t: tv.name(), a: 'TV', pic: art(hash(tv.name()) % 7), id: 'tv|' + tv.name() };
       if (S.src == 'radio' ? !S.on : !media.title) return null;
       const n = H.now(), pic = n.pic || art(n.hue);
       return { t: n.t, a: n.a, pic: pic.replace(/<img class="bk[^>]*>/, ''), id: S.src == 'radio' ? [game.radio?.station, game.radio?.title].join('|') : media.app + '|' + media.title };
@@ -1045,7 +1071,7 @@ input[type=range].grab{outline:.25em solid var(--good)!important;outline-offset:
     w.onmessage = on;
     sockets[path] = { w, on, again };
     w.onclose = () => { again?.(); setTimeout(() => socket(path, on, again), 1000); };
-    if (path == 'events') { events = w; w.onopen = () => { saved = ''; paced = 0; pace(); dsp.fresh(); send({ op: 'mode', local: local() }); send({ op: 'volume', at: volume }); tellDemand(); if (inCar) send({ op: 'brightness', at: bright }); if (state.s == 'closed') { state = { s: 'connecting' }; draw(); } screens.forEach(s => { s.sent = ''; }); measure(); }; }
+    if (path == 'events') { events = w; w.onopen = () => { saved = ''; paced = 0; pace(); dsp.fresh(); send({ op: 'mode', local: local() }); send({ op: 'volume', at: volume }); tellDemand(); tv.fresh(); if (inCar) send({ op: 'brightness', at: bright }); if (state.s == 'closed') { state = { s: 'connecting' }; draw(); } screens.forEach(s => { s.sent = ''; }); measure(); }; }
     return w;
   };
 
@@ -1056,14 +1082,14 @@ input[type=range].grab{outline:.25em solid var(--good)!important;outline-offset:
   const note = () => { localStorage.caropen = JSON.stringify(open.map(a => [a, media.app == a ? media.at || 0 : site(a)?.m?.at || 0])); };
   setInterval(note, 15000);
   const sleep = () => {
-    rested = stopped; note(); store2(); guests.rest(true);
+    tv.rest(true); rested = stopped; note(); store2(); guests.rest(true);
     for (const s of Object.values(sockets)) { s.w.onclose = null; s.w.close(); }
     for (const s of screens) { s.ws.onclose = null; s.ws.close(); s.drop(); if (s.nap = !!s.view) { s.view.onclose = null; s.view.close(); } }
     if (filmWs) { filmWs.onclose = null; filmWs.close(); filmWs = null; }
     ac.suspend(); // the mixer stays on: after a pause of its own it sometimes hears nothing of the websites
   };
   const wake = () => {
-    touched = Date.now(); guests.rest(false);
+    touched = Date.now(); guests.rest(false); tv.rest(false);
     for (const [path, s] of Object.entries(sockets)) socket(path, s.on, s.again);
     screens.forEach(s => { s.connect(); if (s.nap) s.watch(); s.nap = false; });
     ac.resume();
@@ -1247,7 +1273,7 @@ if(this.n==1920){if(this.loud>0){this.loud--;this.port.postMessage(this.b.slice(
     if (m.op == 'view') return screens[m.s].watch();
     if (m.op == 'webs') return revive(m.live);
     if (m.op == 'displays') return dsp.heard(m);
-    if (m.op == 'game') { const was = game; game = m; dsp.heard(m); os.off(m.power === false, m.labels?.power); power(); dsp.tell(); if (JSON.stringify(was.radio) != JSON.stringify(m.radio)) { radio(was.radio); draw(); } if (heardDemand(was.demand)) draw(); drawClock(); os.heard(); if (fn.heard()) draw(); for (const q of ['#tt', '#ta']) for (const a of $(q).firstElementChild?.getAnimations() || []) if (busy() != (a.playState == 'paused')) busy() ? a.pause() : a.play(); if (maps.heard(m)) draw(); guests.feed(); return setPanel(was.panel); }
+    if (m.op == 'game') { const was = game; game = m; dsp.heard(m); os.off(m.power === false, m.labels?.power); power(); dsp.tell(); if (JSON.stringify(was.radio) != JSON.stringify(m.radio)) { radio(was.radio); draw(); } if (heardDemand(was.demand)) draw(); drawClock(); os.heard(); if (fn.heard() | tv.heard()) draw(); for (const q of ['#tt', '#ta']) for (const a of $(q).firstElementChild?.getAnimations() || []) if (busy() != (a.playState == 'paused')) busy() ? a.pause() : a.play(); if (maps.heard(m)) draw(); guests.feed(); return setPanel(was.panel); }
     if (['roads', 'houses', 'place', 'way', 'stations', 'names', 'shops'].includes(m.op)) { if (maps.heard(m)) draw(); if (m.op == 'place') guests.feed(); return; }
     if (['mod', 'mods', 'appfolder'].includes(m.op)) return guests.heard(m);
     if (local() && (m.op == 'state' || m.op == 'media' || m.op == 'apps')) return;

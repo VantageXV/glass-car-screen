@@ -113,6 +113,10 @@ fn read(v: &Value) -> Option<Value> {
     if let Some(d) = v["demand"].as_object().and_then(demand) {
         out["demand"] = d;
     }
+    let tv = crate::tv::told(&v["tv"]);
+    if tv.is_some() {
+        out["tv"] = tv.into();
+    }
     if let Some(c) = v["car"].as_object() {
         out["car"] = c.iter().filter(|(k, v)| k.len() <= 20 && plain(v)).take(40).map(|(k, v)| (k.clone(), v.clone())).collect::<serde_json::Map<_, _>>().into();
     }

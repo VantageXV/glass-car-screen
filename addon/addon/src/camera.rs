@@ -76,6 +76,7 @@ unsafe extern "C" fn before_publish(regs: *mut Regs) {
     let _ = std::panic::catch_unwind(|| {
         cost::timed(cost::Step::Game, || {
             larp_hle::carradio::frame();
+            larp_hle::cartv::frame();
             larp_hle::cardata::frame();
             larp_hle::carfn::frame();
             larp_hle::carmap::frame();

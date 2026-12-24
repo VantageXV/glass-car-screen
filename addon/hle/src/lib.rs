@@ -1,6 +1,7 @@
 //! The car screen's side of the game. The modules named after the car are
 //! also used in a LarpMoreBetter with the car screen built in; `carmap`,
-//! `carhouses`, `carplaces`, `carbent` and `ondemand` are this add-on's own;
+//! `carhouses`, `carplaces`, `carbent`, `cartv`, `cartvguide` and `ondemand` are
+//! this add-on's own;
 //! `vehicle` and `modules::gameinput` have only what those need.
 
 #![cfg(windows)]
@@ -18,6 +19,8 @@ pub mod carplaces;
 pub mod carradio;
 mod carscreen;
 mod carsound;
+pub mod cartv;
+mod cartvguide;
 pub mod hands;
 pub mod modules;
 pub mod ondemand;

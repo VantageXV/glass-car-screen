@@ -64,7 +64,7 @@ pub struct Picture {
 }
 
 impl Picture {
-    fn put(&self, p: Option<Vec<u8>>) {
+    pub fn put(&self, p: Option<Vec<u8>>) {
         let mut g = self.newest.lock().unwrap();
         *g = (g.0 + 1, p.map(Bytes::from));
         self.changed.notify_all();

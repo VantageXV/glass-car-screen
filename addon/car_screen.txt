@@ -13,6 +13,7 @@
 # map = off
 # map buildings = off
 # on demand = off
+# tv = off
 # controls = off
 # camera = off
 # The brighter, sharper picture; the larger screens; leaving the game's blur out while the camera is at the screen.
@@ -39,6 +40,8 @@
 
 # How much louder or quieter the car screen's sound is, in decibels (-30 to 20).
 # sound gain db = 0
+# The TV's sound comes from the car. If you can't hear it, this plays it without a place.
+# tv sound = everywhere
 
 # Its log, car_screen.log. (LarpMoreBetter's own "no logging" start turns it off too.)
 # log = off

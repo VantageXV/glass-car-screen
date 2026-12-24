@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.31.0
+
+- TV: the game's own channels, live, with sound from the car, full screen, on either screen or in half of a tall one
+
+Not tried in the game yet.
+
 ## 0.30.0 (24 December 2026)
 
 The first public release, a beta.

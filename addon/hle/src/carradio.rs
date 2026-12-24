@@ -128,7 +128,7 @@ fn now() -> std::sync::MutexGuard<'static, Option<Radio>> {
     NOW.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-fn place() -> std::sync::MutexGuard<'static, (Place, u64)> {
+pub(crate) fn place() -> std::sync::MutexGuard<'static, (Place, u64)> {
     PLACE.lock().unwrap_or_else(|e| e.into_inner())
 }
 

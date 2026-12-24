@@ -140,7 +140,7 @@ car.say('Oil changed');                       // a short word at the bottom; { c
 car.say('Over 80 mph', { chime: true });
 if (await car.ask({ title: 'Garage near', note: 'Honk to open', button: 'Open', honk: true })) open();
                                               // a question in the corner, gone after `seconds` (10)
-car.open('maps');                             // maps, telemetry, controls, home, or an app's name
+car.open('maps');                             // maps, telemetry, controls, tv, home, or an app's name
 car.do('door', 0, true);                      // needs "uses": ["car"]
 car.radio('next');                            // on, off, next, previous; needs "uses": ["music"]
 car.media('pause');                           // play, pause, toggle, next, previous; car.media('seek', 60)
@@ -302,7 +302,7 @@ The same things as a script, each as one line:
 
 | Line | When |
 | --- | --- |
-| `{"op":"hello","id":…,"version":1,"carScreen":"0.30.0"}` | The link is made |
+| `{"op":"hello","id":…,"version":1,"carScreen":"0.31.0"}` | The link is made |
 | `{"op":"now","car":{…},"place":{…}}` | Something that you listen to changed. Only the topics that changed are there |
 | `{"op":"pressed","place":…,"button":…}` or `{"op":"pressed","row":…,"button":…}` | A button on a card or in the panel |
 | `{"op":"changed","row":…,"value":…}` | A switch, slider, choice or field in the panel |

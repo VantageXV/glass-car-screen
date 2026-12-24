@@ -45,7 +45,7 @@ window.carDisplays = c => {
   const main = () => twin() && set.main ? 1 : 0;
   const other = () => 1 - main();
   /** A page of our own that can go to the other display like an app. */
-  const PAGE = a => a == 'car' || a == 'fn' || a == 'map' || c.guest(a);
+  const PAGE = a => a == 'car' || a == 'fn' || a == 'map' || a == 'tv' || c.guest(a);
   /** The app on the other display. */
   const app = () => two() && set.app && (PAGE(set.app) || c.isOpen(set.app)) ? set.app : '';
   /** Also before it is open: the car screen has just started. */
@@ -437,7 +437,7 @@ window.carDisplays = c => {
     keysUp: e => split() ? s2.contains(e) != set.up : null,
     /** The miniplayer let go at `y`, or on its way: near an edge it becomes a half. */
     dropping: (a, y, end) => { const [t, h] = span(), p = (y - t) / h, z = !high() || split() ? 0 : p < .03 ? 1 : p > .97 ? 2 : 0; if (end || !z) ghost.hidden = true; else show(z); if (end && z) { drop(a, z); draw(); } return !!z; },
-    fresh: () => { told = ''; tell(); }, full: () => full, el: s2,
+    fresh: () => { told = ''; tell(); }, full: () => full, fill: () => { touched = Date.now(); setFull(true); }, el: s2,
     /** Whether a place on the page belongs to the other display. */
     isThere: e => s2.contains(e.target),
     main: () => focus == main(),

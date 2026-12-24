@@ -154,6 +154,7 @@ pub(crate) fn install() {
                     crate::carsound::volume(100);
                     TYPING.store(false, Ordering::Relaxed);
                     crate::carart::connected(false);
+                    crate::cartv::gone();
                     *lock(&LACKING) = NO_PICTURE;
                     *lock(&NEWEST[0]) = None;
                     // (Another car's screen: the same program, which knows this one.)
@@ -368,6 +369,8 @@ pub(crate) fn brightness() -> f32 {
 /// the radio's command (`crate::carradio`) is a new one when `n` is another
 /// than in the connection's `last` message; `playing` is the phone's,
 /// `demand` whether it shows the on demand episodes (`crate::ondemand`).
+/// `"tv":"0a1b2c3d"` is the TV's channel ("off" without it) and `"tvvolume":80`
+/// how loud it is (`crate::cartv`).
 /// `"volume":80` is the car radio's own stations' (the program sees to its
 /// sound itself), `"typing":true` while a text field is used. `"on":[true,true,
 /// false]` are the screens that are on, `"focus":1` the one the player uses,
@@ -381,6 +384,9 @@ fn told_by_program(text: &str, last: &mut Option<u64>) {
     }
     if let Some(yes) = flag(text, "demand") {
         crate::ondemand::shown(yes);
+    }
+    if let Some(channel) = word(text, "tv") {
+        crate::cartv::ask(channel, number(text, "tvvolume"));
     }
     if let Some(n) = number(text, "n")
         && last.replace(n).is_some_and(|was| was != n)

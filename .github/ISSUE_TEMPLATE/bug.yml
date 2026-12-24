@@ -30,7 +30,7 @@ body:
     id: version
     attributes:
       label: Version of the car screen
-      placeholder: "0.30.0"
+      placeholder: "0.31.0"
     validations: { required: true }
   - type: textarea
     id: log

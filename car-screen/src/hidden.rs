@@ -14,7 +14,7 @@
 //! A station's picture comes on a link of its own: `CARART1 <id> <width> <height>` and a line end,
 //! then RGBA pixels from the top left. The state then names it in the radio's `art`.
 //!
-//! What Maps needs comes on another one, `CARMAP1`: see `src/roads.rs`.
+//! What Maps needs comes on another one, `CARMAP1`: see `src/roads.rs`. The game's TV on `CARTV1`: `src/tv.rs`.
 //!
 //! For the sound it connects again and sends `CARSOUND1`. It gets `CSA1`, the rate, the channel
 //! count and a byte count, then signed 16-bit samples. The page is silent while the game has them.
@@ -306,6 +306,9 @@ impl Hidden {
         }
         if hello.starts_with("CARMAP1 ") {
             return crate::ROADS.get().map_or(Ok(()), |m| m.serve(&hello, s, &mut r, &self.phone.events));
+        }
+        if hello.trim() == "CARTV1" {
+            return self.phone.tv.serve(s, &mut r);
         }
         if hello.trim() == "CARSOUND1" {
             self.listeners.fetch_add(1, Ordering::Relaxed);

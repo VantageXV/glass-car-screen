@@ -117,6 +117,7 @@ pub fn install(blake3_hex: &str, base: usize) {
             crate::carart::install(base);
             crate::cardata::install(base);
             crate::carfn::install(base);
+            crate::cartv::install(base);
         }
     }
 }
@@ -241,15 +242,17 @@ fn run(base: usize) {
         let radio = crate::carradio::state().filter(|_| awake);
         let art = radio.as_ref().filter(|r| r.on).and_then(|r| crate::carart::named(crate::ondemand::picture(r.id)));
         let demand = crate::ondemand::told().filter(|_| awake);
+        let tv = crate::cartv::told().filter(|_| awake);
         let works = whose.and_then(|t| crate::carfn::told(t.at));
-        let state = (carscreen::panel(), carscreen::labels(), radio, on, art, larp_gpu::hdr::hdr_presented(), works, demand);
+        let state = (carscreen::panel(), carscreen::labels(), radio, on, art, larp_gpu::hdr::hdr_presented(), works, demand, tv);
         if due(&mut sent, if !awake { ASLEEP } else if app.is_some() { SHOWN } else { SEND }) || told.as_ref() != Some(&state) {
             let data = whose.filter(|_| awake).and_then(|t| crate::cardata::told(base, t.at, t.name));
             let model = whose.filter(|_| awake).and_then(|t| t.model);
             let data = with_gauges(data, model.and_then(larp_gpu::dashscreen::gauges));
             let data = with_sizes(data, model.and_then(larp_gpu::dashscreen::first_sizes));
             let all = with_hdr(message(car, state.3, state.0, &state.1, state.2.as_ref(), state.4.as_deref(), data.as_deref()), state.5);
-            tell(&crate::ondemand::with_demand(crate::carfn::with_fn(all, state.6.as_deref()), state.7.as_deref()));
+            let all = crate::ondemand::with_demand(crate::carfn::with_fn(all, state.6.as_deref()), state.7.as_deref());
+            tell(&crate::cartv::with_tv(all, state.8.as_deref()));
             told = Some(state);
         }
         // (Not past the next picture's time.)

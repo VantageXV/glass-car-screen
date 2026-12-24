@@ -1,4 +1,4 @@
-GLASS CAR SCREEN 0.30.0: THE MANUAL
+GLASS CAR SCREEN 0.31.0: THE MANUAL
 
 Windows 10 or 11, with Microsoft Edge, Chrome or another Chromium browser. How to install it is in the README beside
 this folder.
@@ -83,6 +83,16 @@ Maps
 - Low fuel: a chime, a fuel sign that blinks in the corner, then an offer to set the waypoint to the nearest gas station.
   One honk takes it, and it goes away by itself after 10 seconds. A gas station that the map doesn't have yet is remembered when you fill up there.
   Change or turn it off in Settings > Maps and fuel.
+
+TV
+- The game's own TV channels, live, in the TV app. The game itself opens and plays its videos; nothing of them is in the
+  add-on. The sound comes from the car. Channels that TVs get where you are come first, the others after a thin line.
+- Each channel goes on by itself: change it, or leave the app and come back later, and it is somewhere else.
+- The arrows at the top change the channel, and so do Previous and Next in the player. Press the picture for the full
+  screen; up and down change the channel there, and any other key goes back.
+- The TV is on only while you see it, also on a second screen or in half of a tall one. With sound it turns the radio and
+  your music off. Start one of those, and the TV is muted.
+- "tv = off" in car_screen.txt leaves the game's TV alone.
 
 Car controls (the door in the dock)
 - Doors: every door, the bonnet, the boot and every window that this car has, the locks, and all doors or windows at once.

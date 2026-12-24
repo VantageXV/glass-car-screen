@@ -1,4 +1,4 @@
-GLASS CAR SCREEN 0.30.0, FOR VISE
+GLASS CAR SCREEN 0.31.0, FOR VISE
 A working screen for the dashboards of four cars. A beta, by VantageXV. Free software, GPL-3.0-or-later.
 
 This download is for any Windows build that VISE works with. For LarpMoreBetter there is also a download that needs no
