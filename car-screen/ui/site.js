@@ -140,7 +140,7 @@
       const playing = e ? !e.paused && !e.ended && goes(e) : s.playbackState == 'playing';
       const at = pos ? pos.position + (playing ? (performance.now() - pos.t) / 1000 * (pos.playbackRate || 1) : 0) : e?.currentTime || 0;
       const dur = pos ? pos.duration : isFinite(e?.duration) ? e.duration : 0;
-      return { title, artist: d?.artist || '', art: d?.artwork?.at(-1)?.src || '', playing, at: Math.round(at), dur: Math.round(dur), seek: !!(dur && (e || acts.seekto)), video: !!e?.videoWidth && e.isConnected };
+      return { title, artist: d?.artist || '', art: d?.artwork?.at(-1)?.src || '', playing, at: Math.round(at), dur: Math.round(dur), seek: !!(dur && (e || acts.seekto)), video: !!e?.videoWidth && e.isConnected, shape: e?.videoWidth ? +(e.videoWidth / e.videoHeight).toFixed(3) : 0 };
     },
   };
   // In WebView2 the site is mute on the PC. The page films itself for its sound alone, and hands that to the program.

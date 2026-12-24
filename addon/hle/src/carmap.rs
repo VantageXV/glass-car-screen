@@ -29,7 +29,8 @@
 //!   0x12b548 a word for each: with all of [`NONE`] there is no such region.
 //! - A region has its nodes at 0 and their number (u16) at 8, the links at
 //!   0x10. A node ([`NODE`] bytes) has its place at 0, flags at 0xc, its
-//!   street's name at 0x20, its first link at 0x26, the kind of road at 0x2b
+//!   street's name at 0x20, the speed limit at 0x24 (a half float, m/s: what
+//!   the script command 0x59394921903842f9 gives, 0x4483670), its first link at 0x26, the kind of road at 0x2b
 //!   and the number of its links at 0x2c. A link ([`LINK`] bytes) has the other
 //!   node at 4 (region, then index), a width at 0xc and the lanes at 0x1a.
 //! - The waypoint: what the script commands for it call.
@@ -115,6 +116,8 @@ const ORDER: usize = 13;
 /// table of places is.
 const STEP: Duration = Duration::from_millis(100);
 const SLOW: Duration = Duration::from_millis(500);
+/// How often the speed limit is looked for.
+const MEASURE: Duration = Duration::from_millis(200);
 const TABLE: Duration = Duration::from_secs(20);
 /// So many regions are asked for at once, each for so long at most.
 const AT_ONCE: usize = 3;
@@ -341,11 +344,83 @@ impl Region {
         .map(f32::round)
     }
 
+    /// The pieces of road near a place: how badly each fits a car there, and its limit.
+    fn limits<'a>(&'a self, all: &'a [Region], [x, y, z]: [f32; 3], heading: f32) -> impl Iterator<Item = (f32, f32)> + 'a {
+        let ahead = heading.to_radians().sin_cos();
+        let near = move |n: &[u8]| (f32_at(n, 0) - x).abs() < 300.0 && (f32_at(n, 4) - y).abs() < 300.0 && kind(u32_at(n, 0xc)) & 1 == 0;
+        (0..self.nodes.len() / NODE).filter(move |&i| near(self.node(i))).flat_map(move |i| self.links_of(i).map(move |l| (i, l))).filter_map(move |(i, l)| {
+            let other = all.iter().find(|r| r.number == usize::from(u16_at(l, 4)))?;
+            let k = usize::from(u16_at(l, 6));
+            let (a, b) = (self.node(i), (k < other.nodes.len() / NODE).then(|| other.node(k))?);
+            let at = |n: &[u8]| [0, 4, 8].map(|o| f32_at(n, o));
+            let (p, q) = (at(a), at(b));
+            let d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]];
+            let long = d[0].hypot(d[1]).max(0.1);
+            let t = (((x - p[0]) * d[0] + (y - p[1]) * d[1]) / (long * long)).clamp(0.0, 1.0);
+            let far = (p[0] + t * d[0] - x).hypot(p[1] + t * d[1] - y);
+            let high = (p[2] + t * d[2] - z).abs();
+            let lanes = f32::from(l[0x1a].max(l[0x1b]).clamp(1, 8));
+            let wide = lanes * f32_at(l, 0xc).clamp(2.0, 8.0) + 4.0;
+            if far > wide || high > 5.0 {
+                return None;
+            }
+            // Of two that cross, the one the car goes along; of two above each
+            // other, the one it is on.
+            let across = 1.0 - ((d[0] * ahead.0 + d[1] * ahead.1) / long).abs();
+            let [first, then] = if t < 0.5 { [a, b] } else { [b, a] };
+            let limit = [first, then].map(|n| half(u16_at(n, 0x24))).into_iter().find(|v| (1.0..100.0).contains(v))?;
+            Some((far + across * 15.0 + high * 2.0, limit))
+        })
+    }
+
     /// The street of the node nearest to a place, if one is near.
     fn street(&self, [x, y]: [f32; 2]) -> u32 {
         let far = |n: &[u8]| (f32_at(n, 0) - x).powi(2) + (f32_at(n, 4) - y).powi(2);
         let named = self.nodes.chunks_exact(NODE).filter(|n| u32_at(n, 0x20) != 0 && kind(u32_at(n, 0xc)) & 1 == 0);
         named.map(|n| (far(n), u32_at(n, 0x20))).filter(|n| n.0 < 60.0 * 60.0).min_by(|a, b| a.0.total_cmp(&b.0)).map_or(0, |n| n.1)
+    }
+}
+
+/// A half float.
+fn half(b: u16) -> f32 {
+    let (power, rest) = (i32::from(b >> 10 & 31), f32::from(b & 1023) / 1024.0);
+    let v = if power == 0 { rest * 2f32.powi(-14) } else { (1.0 + rest) * 2f32.powi(power - 15) };
+    if b >> 15 == 0 { v } else { -v }
+}
+
+/// The speed limit of the road a car is on, in m/s, from the regions around it.
+fn limit(around: &[Region], at: [f32; 3], heading: f32) -> Option<f32> {
+    around.iter().flat_map(|r| r.limits(around, at, heading)).min_by(|a, b| a.0.total_cmp(&b.0)).map(|l| l.1)
+}
+
+/// The region a place is in, and those beside it that are close.
+fn beside([x, y]: [f32; 2]) -> Vec<usize> {
+    let mut all: Vec<usize> = [[0.0, 0.0], [-90.0, 0.0], [90.0, 0.0], [0.0, -90.0], [0.0, 90.0]].map(|[a, b]| region_at([x + a, y + b])).into();
+    all.sort_unstable();
+    all.dedup();
+    all
+}
+
+/// The limit that is told: another only once it was found twice, so that a road
+/// that is crossed is none, and none only after a while.
+#[derive(Default)]
+struct Limit {
+    told: Option<f32>,
+    next: Option<f32>,
+    times: u8,
+}
+
+impl Limit {
+    fn found(&mut self, new: Option<f32>) {
+        if new == self.told {
+            self.times = 0;
+            return;
+        }
+        self.times = if new == self.next { self.times + 1 } else { 1 };
+        self.next = new;
+        if self.told.is_none() || self.times >= if new.is_some() { 3 } else { 10 } {
+            (self.told, self.times) = (new, 0);
+        }
     }
 }
 
@@ -593,8 +668,10 @@ fn talk(base: usize, mut link: TcpStream) -> io::Result<()> {
     let mut houses = crate::carhouses::Houses::default();
     let mut names = crate::carplaces::Names::default();
     let mut street = String::new();
-    // The region the car is in, for its street.
-    let mut around: Option<Region> = None;
+    // The regions around the car, for its street and the speed limit.
+    let mut around: Vec<Region> = Vec::new();
+    let mut limited = Limit::default();
+    let mut measured: Option<Instant> = None;
     loop {
         // What the program wants.
         let mut b = [0; ORDER * 4];
@@ -632,10 +709,14 @@ fn talk(base: usize, mut link: TcpStream) -> io::Result<()> {
             }
             if let Some(here) = here {
                 let region = region_at(here);
-                if around.as_ref().is_none_or(|r| r.number != region) {
-                    around = Region::read(base, region);
+                let close = beside(here);
+                around.retain(|r| close.contains(&r.number));
+                for r in close {
+                    if !around.iter().any(|a| a.number == r) {
+                        around.extend(Region::read(base, r));
+                    }
                 }
-                street = names.street(around.as_ref().map_or(0, |r| r.street(here)));
+                street = names.street(around.iter().find(|r| r.number == region).map_or(0, |r| r.street(here)));
             }
             for (kind, new) in [NAMES, SHOPS].into_iter().zip(names.news()) {
                 if let Some(new) = new {
@@ -661,14 +742,19 @@ fn talk(base: usize, mut link: TcpStream) -> io::Result<()> {
             }
         }
         if let Some(p) = place {
+            if measured.is_none_or(|t| t.elapsed() > MEASURE) {
+                measured = Some(Instant::now());
+                let at = crate::carfn::theirs().and_then(|c| crate::car::position(c.0));
+                limited.found(at.and_then(|at| limit(&around, at, p[2])));
+            }
             // (Now and then, to be held against the game's own map.)
             if shown.is_none_or(|t| t.elapsed() > Duration::from_secs(60)) {
                 shown = Some(Instant::now());
-                let near = around.as_ref().and_then(|r| r.nearest([p[0], p[1]]));
-                tracing::info!(at = ?p.map(f32::round), region = region_at([p[0], p[1]]), road_m = ?near, street, waypoint = ?*lock(&WAYPOINT_NOW), way = told_way.as_ref().map_or(0, Vec::len), have = roads.have.len(), "car map: where the car is");
+                let near = around.iter().find(|r| r.number == region_at([p[0], p[1]])).and_then(|r| r.nearest([p[0], p[1]]));
+                tracing::info!(at = ?p.map(f32::round), region = region_at([p[0], p[1]]), road_m = ?near, street, limit = ?limited.told, waypoint = ?*lock(&WAYPOINT_NOW), way = told_way.as_ref().map_or(0, Vec::len), have = roads.have.len(), "car map: where the car is");
             }
             let known = (roads.have.len(), roads.all.as_ref().map_or(0, HashSet::len));
-            let now = told_place(p, *lock(&WAYPOINT_NOW), &street, known, HONKS.load(Ordering::Relaxed));
+            let now = told_place(p, *lock(&WAYPOINT_NOW), &street, limited.told, known, HONKS.load(Ordering::Relaxed));
             if now != told {
                 say(&mut link, PLACE, now.as_bytes())?;
                 told = now;
@@ -681,10 +767,11 @@ fn talk(base: usize, mut link: TcpStream) -> io::Result<()> {
 
 /// `{"x":1.0,"y":2.0,"h":90,"way":[1,2],"street":"A","have":3,"of":9,"honks":0}`:
 /// the heading in degrees from north, to the east.
-fn told_place(p: [f32; 3], way: Option<[f32; 2]>, street: &str, (have, of): (usize, usize), honks: u32) -> String {
+fn told_place(p: [f32; 3], way: Option<[f32; 2]>, street: &str, limit: Option<f32>, (have, of): (usize, usize), honks: u32) -> String {
     let way = way.map_or_else(String::new, |w| format!(",\"way\":[{:.0},{:.0}]", w[0], w[1]));
+    let limit = limit.map_or_else(String::new, |l| format!(",\"limit\":{l:.2}"));
     let street = street.chars().filter(|c| !c.is_control()).take(40).collect::<String>().replace('\\', "\\\\").replace('"', "\\\"");
-    format!("{{\"x\":{:.1},\"y\":{:.1},\"h\":{:.0}{way},\"street\":\"{street}\",\"have\":{have},\"of\":{of},\"honks\":{honks}}}", p[0], p[1], p[2])
+    format!("{{\"x\":{:.1},\"y\":{:.1},\"h\":{:.0}{way},\"street\":\"{street}\"{limit},\"have\":{have},\"of\":{of},\"honks\":{honks}}}", p[0], p[1], p[2])
 }
 
 fn order_of(b: &[u8]) -> Option<Order> {
@@ -804,6 +891,31 @@ mod tests {
     }
 
     #[test]
+    fn the_speed_limit() {
+        assert_eq!([0x4996, 0x4d07, 0, 0xbc00].map(half).map(|v| (v * 100.0).round()), [1117.0, 2011.0, 0.0, -100.0]);
+        // Two roads that cross at [100, 100], the one to the north 20 m higher
+        // from there on, and one over a region's edge.
+        let own = region_at([100.0, 100.0]) as u16;
+        let slow = |mut n: Vec<u8>, l: u16| { n[0x24..0x26].copy_from_slice(&l.to_le_bytes()); n };
+        let nodes = [
+            slow(node(own, 0, [20.0, 100.0, 5.0], 0, 7, 0, 1), 0x4996), slow(node(own, 1, [180.0, 100.0, 5.0], 0, 7, 1, 1), 0x4996),
+            slow(node(own, 2, [100.0, 20.0, 5.0], 0, 8, 2, 1), 0x4d07), slow(node(own, 3, [100.0, 180.0, 5.0], 0, 8, 3, 1), 0x4d07),
+            slow(node(own, 4, [500.0, 300.0, 5.0], 0, 9, 4, 1), 0),
+        ];
+        let links = [link(own, 1), link(own, 0), link(own, 3), link(own, 2), link(own + 1, 0)];
+        let there = Region { number: usize::from(own) + 1, nodes: slow(node(own + 1, 0, [560.0, 300.0, 5.0], 0, 9, 0, 0), 0x4d07), links: Vec::new() };
+        let all = [Region { number: own.into(), nodes: nodes.concat(), links: links.concat() }, there];
+        let at = |x: f32, y: f32, z: f32, h: f32| limit(&all, [x, y, z], h).map(|v| (v * 2.23694).round());
+        assert_eq!([at(60.0, 103.0, 6.0, 90.0), at(98.0, 101.0, 6.0, 268.0), at(98.0, 101.0, 6.0, 5.0)], [Some(25.0), Some(25.0), Some(45.0)]);
+        assert_eq!([at(60.0, 103.0, 20.0, 90.0), at(60.0, 160.0, 6.0, 90.0)], [None, None]);
+        assert_eq!(at(515.0, 300.0, 6.0, 90.0), Some(45.0));
+        assert_eq!(beside([505.0, 300.0]), [usize::from(own), usize::from(own) + 1]);
+        let mut l = Limit::default();
+        let mut told = |new: Option<f32>, n: usize| { (0..n).for_each(|_| l.found(new)); l.told };
+        assert_eq!([told(Some(11.0), 1), told(Some(20.0), 2), told(Some(11.0), 1), told(Some(20.0), 3), told(None, 9), told(None, 1)], [Some(11.0), Some(11.0), Some(11.0), Some(20.0), Some(20.0), None]);
+    }
+
+    #[test]
     fn what_the_program_wants() {
         let to = |x: f32| [&[1][..], &x.to_le_bytes(), &2f32.to_le_bytes(), &0f32.to_le_bytes()].concat();
         assert_eq!(order_of(&to(1.0)), Some(Order::To([1.0, 2.0, 0.0])));
@@ -825,7 +937,7 @@ mod tests {
 
     #[test]
     fn what_the_program_is_told() {
-        assert_eq!(told_place([1.0, -2.25, 90.0], Some([5.0, 6.0]), "A \"B\"", (1, 9), 2), r#"{"x":1.0,"y":-2.2,"h":90,"way":[5,6],"street":"A \"B\"","have":1,"of":9,"honks":2}"#);
+        assert_eq!(told_place([1.0, -2.25, 90.0], Some([5.0, 6.0]), "A \"B\"", Some(11.176), (1, 9), 2), r#"{"x":1.0,"y":-2.2,"h":90,"way":[5,6],"street":"A \"B\"","limit":11.18,"have":1,"of":9,"honks":2}"#);
         assert_eq!((list(&[]), list(&[[1, -2], [3, 4]])), ("[]".into(), "[[1,-2],[3,4]]".into()));
         assert_eq!((joaat("gasstation"), joaat("gas")), (0x6a0b_f12f, 0xb951_a322));
     }

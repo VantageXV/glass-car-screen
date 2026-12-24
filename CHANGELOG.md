@@ -1,10 +1,13 @@
 # Changelog
 
+## 0.32.0
+
+- Maps shows the speed limit of the road you are on, as a sign that turns red while you are too fast; for apps as `limit`
+- A video in full screen on a tall display (Schafter S) fills the top from edge to edge, with the player and the apps still below it
+
 ## 0.31.0
 
 - TV: the game's own channels, live, with sound from the car, full screen, on either screen or in half of a tall one
-
-Not tried in the game yet.
 
 ## 0.30.0 (24 December 2026)
 

@@ -455,6 +455,10 @@ window.carLink = ({ H, $, S, A, P, I, C, art, pill, esc, views, act, draw, toast
 #s#s.full #dock{display:none}
 #s.full:not(.vid) #view{display:none}
 #s#s.full.vid #np,#s.full.vid .bar{display:none}
+#s#s.vtop{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}#s#s.vtop #view{margin:-1em -1em 0;gap:.8em}#s.vtop #view .bar{display:none}#s#s.vtop :is(#slot,.tvs){flex:none;width:100%;height:auto;aspect-ratio:var(--vs,1.778);border-radius:0}#s.vtop .tvc{margin:0 1em}#s.vtop .hop{display:none}
+#s#s#s#s.vtop:not(.nonp) #np{display:grid;grid-template:minmax(0,1fr) auto auto minmax(0,1fr)/auto minmax(0,1fr);gap:.5em 1.6em;padding:1em;align-items:center;container-type:size;border-radius:1.8em}#s#s#s#s.vtop:not(.nonp) #np .src{display:none}
+#s#s#s#s.vtop:not(.nonp) #art{grid-area:1/1/5/2;width:min(42cqw,100cqh);height:auto;aspect-ratio:1;max-height:none;border-radius:1.2em}#s#s#s#s.vtop:not(.nonp) #tx{grid-area:1/2/2/3;align-self:end;margin:0}#s#s#s#s.vtop:not(.nonp) #tt{font-size:1.7em}#s#s#s#s.vtop:not(.nonp) #ta{font-size:1.2em}
+#s#s#s#s.vtop:not(.nonp) .ct{grid-area:2/2/3/3;margin:0;justify-content:center;flex-direction:row}#s#s#s#s.vtop:not(.nonp) #tl{grid-area:3/2/4/3;display:none;margin:0}@container (min-height:11em){#s#s#s#s.vtop:not(.nonp) #tl:not([hidden]){display:grid}}
 #s#s.full.vid{padding:0}#s#s.full.vid #view{align-self:stretch}#s.full.vid #slot{border-radius:0}
 ${card('#s#s.full')}${card('#s2#s2.card')}
 #np{container-type:inline-size}#art{max-height:100cqw}:is(#s#s.full,#s2#s2.card) #art{max-height:none}#np .ct{margin-top:auto}:is(#s#s.full,#s2#s2.card) .ct{margin-top:0}
@@ -894,13 +898,28 @@ input[type=range].grab{outline:.25em solid var(--good)!important;outline-offset:
   const change = f => !inCar && document.startViewTransition && !matchMedia('(prefers-reduced-motion:reduce)').matches ? document.startViewTransition(f) : f();
   /** The page on which music was made the full screen app: only then does it ever take the whole display. */
   let big = '';
+  /** How wide the video that has the full screen is for its height, if it is one. */
+  const videoShape = () => {
+    const a = appOf(S.view);
+    if (!a) return S.view == 'tv' ? 16 / 9 : 0;
+    return media.app != a || !media.title ? 0 : isWeb(a) ? media.video && (media.shape || 16 / 9) : VIDEO.test(a) ? 16 / 9 : 0;
+  };
+  /** On a display that is higher than wide a video would be a band in its middle: there it fills the top from edge to edge, and what is below stays. */
+  let top = false;
+  const look = () => {
+    const v = full == 'app' && dsp.high() && !dsp.split() ? videoShape() : 0, s = $('#s');
+    top = v > 1.2;
+    s.classList.toggle('full', !!full && !top);
+    s.classList.toggle('vid', full == 'app' && !top);
+    s.classList.toggle('vtop', top);
+    if (top) s.style.setProperty('--vs', Math.min(2.4, Math.max(1.6, v)).toFixed(3));
+  };
   const setFull = (to, a) => change(() => {
     // A video may have been left playing behind another page, and is lent the screen.
     if (a && a != appOf(S.view)) { lent = S.view; S.view = a == STORE ? 'store' : a; }
     else if (!to && lent) { S.view = lent; lent = ''; }
     full = to;
-    $('#s').classList.toggle('full', !!to);
-    $('#s').classList.toggle('vid', to == 'app');
+    look();
     const w = appOf(S.view);
     if (isWeb(w)) toWeb(to == 'app' && media.video && media.app == w ? 'full' : 'small', w);
     draw();
@@ -917,6 +936,7 @@ input[type=range].grab{outline:.25em solid var(--good)!important;outline-offset:
     if (full == 'app' && !lent && !appOf(S.view) && !(S.view == 'tv' && tv.on())) setFull(''); // it was for the app that showed
     if (big && !full && S.view != big) { big = ''; draw(); }
     dsp.idle();
+    if (full) look(); // the video may have come later, or another display is in use now
     const on = air() || (ready() && media.title && media.playing);
     if (on) quiet = 0;
     if (full) { if ((!ready() && full == 'app') || ((full == 'card' || lent) && !on && ++quiet > 6)) setFull(''); return; } // a gap between songs is not the end
@@ -947,6 +967,10 @@ input[type=range].grab{outline:.25em solid var(--good)!important;outline-offset:
       return;
     }
     touched = Date.now();
+    if (top && e.type != 'keydown' && e.target.closest?.('#np,#dock,.tvc')) { // what is below a video is there to be used
+      if (e.type == 'pointerdown') swallow = false;
+      return;
+    }
     const both = dsp.split() && dsp.touch();
     // The bar beside a full screen app is there to be used, and the pointer has to get to it.
     if (full && big && e.type == 'pointermove') return; // asked for: a nudge of the pointer does not end it
@@ -956,6 +980,11 @@ input[type=range].grab{outline:.25em solid var(--good)!important;outline-offset:
   };
   for (const t of ['pointerdown', 'pointermove', 'wheel', 'keydown']) addEventListener(t, woke, { capture: true, passive: false });
   // The touch that wakes the screen does nothing else.
+  addEventListener('click', e => {
+    if (!top) return;
+    const was = S.view, dock = e.target.closest?.('#dock');
+    setTimeout(() => { if (full && (dock || S.view != was)) setFull(''); });
+  }, true);
   addEventListener('click', e => { if (swallow && e.detail) { e.stopPropagation(); e.preventDefault(); } swallow = false; }, true);
   // The picture alone cannot get brighter than white: the game turns the screen's own light up.
   let bright = Math.min(300, Math.max(50, +localStorage.carbright || 100));

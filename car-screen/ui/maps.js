@@ -15,7 +15,7 @@ window.carMaps = c => {
   const before2 = read('carmap', {});
   // (The first Maps turned with the car, had fewer steps of zoom, and gas stations were all that could be left out.)
   if (!before2.v) { delete before2.north; delete before2.zoom; if (before2.gas === false) before2.off = ['fuel']; delete before2.gas; }
-  const set = { north: true, follow: true, zoom: 2, off: [], streets: true, names: true, group: true, houses: true, inside: true, style: 'night', warn: 15, chime: true, ...before2, v: 2 };
+  const set = { north: true, follow: true, zoom: 2, off: [], streets: true, limit: true, names: true, group: true, houses: true, inside: true, style: 'night', warn: 15, chime: true, ...before2, v: 2 };
   const keep = () => { localStorage.carmap = JSON.stringify(set); };
   let places = read('carplaces', []).filter(p => p && Number.isFinite(p.x) && Number.isFinite(p.y));
   const keepPlaces = () => { localStorage.carplaces = JSON.stringify(places); };
@@ -518,10 +518,26 @@ window.carMaps = c => {
   let pace = 14;
   const minutes = m => Math.max(1, Math.round(m / Math.max(6, (pace + 14) / 2) / 60));
   const put = (q, t) => { for (const e of document.querySelectorAll(q)) if (e.textContent != t) e.textContent = t; };
+  /** The road's speed limit in the person's unit, as a sign would have it; 0: none is known. */
+  const PER = { mph: 2.23694, kmh: 3.6, kn: 1.94384 };
+  const limit = () => set.limit && me?.limit > 0 ? Math.round(me.limit * PER[c.units.speed] / 5) * 5 : 0;
+  const limitSign = () => {
+    const n = limit(), over = n > 0 && (c.game().car?.speed || 0) * PER[c.units.speed] > n + 3;
+    for (const e of document.querySelectorAll('.map .mapv')) {
+      if (e.hidden != !n) e.hidden = !n;
+      e.classList.toggle('over', over);
+      if (!n) continue;
+      const t = String(n), b = e.querySelector('b'), u = e.querySelector('i'), w = c.units.speed == 'mph' ? '' : c.units.speed == 'kmh' ? 'km/h' : 'kn';
+      if (b.textContent != t) b.textContent = t;
+      if (u.textContent != w) u.textContent = w;
+      if (u.hidden != !w) u.hidden = !w;
+    }
+  };
   /** The words on the map, without making it anew. */
   let turning = null, looked = 0;
   const words = em => {
     put('.map [data-m=street]', me?.street || '');
+    limitSign();
     put('.map [data-m=note]', me && me.of > me.have ? `Learning the roads: ${Math.floor(me.have / me.of * 100)}%` : '');
     for (const e of document.querySelectorAll('.map [data-k=mnorth] svg')) { const t = set.north || !me ? '' : `rotate(${Math.round(-me.h)}deg)`; if (e.style.transform != t) e.style.transform = t; }
     // The scale: a round number of the person's units.
@@ -556,7 +572,7 @@ window.carMaps = c => {
     return `<div class="map g${day() ? ' day' : ''}"><button class="mapb" data-k="mapb" aria-label="${look ? 'Drop a pin' : 'Move the map'}"></button>
 <div class="mapi">${going ? `<div class="mapt">${I('ahead')}<div><b data-m="turn"></b><small data-m="into"></small></div></div>` : `<button class="pill mapf" data-k="mmode:find" data-a="mmode:find">${I('find')}<b>Search</b></button>`}${only ? `<button class="pill" data-k="monly" data-a="monly" aria-label="Stop showing only ${LAYERS[only][0]}">${layerSign(only)}<b>${LAYERS[only][0]}</b>${I('x')}</button>` : ''}<small data-m="note"></small></div>
 <div class="mapr">${ico('target', 'mfollow', follow ? 'The map follows the car' : 'Follow the car', follow)}${ico('plus', 'mz:-1', 'Zoom in')}${ico('minus', 'mz:1', 'Zoom out')}${ico('north', 'mnorth', set.north ? 'North is up. Turn the map with the car' : 'The map turns with the car. Keep north up', set.north)}${ico('layers', 'mmode:layers', 'What the map shows')}</div>
-<div class="mapq">${pin ? card() : `<div class="mapu">${going ? '' : '<span class="maps"></span>'}<b data-m="street"></b></div>${going ? `<div class="mapc"><div><b data-m="left"></b><small data-m="far"></small></div>${ico('whole', 'mwhole', 'The whole way')}${ico('find', 'mmode:find', 'Search')}<button class="pill" data-k="mend" data-a="mend" aria-label="Clear the waypoint">End</button></div>` : ''}${ico('star', 'mmode:places', 'Places')}${going ? '' : quick.map(([p, i]) => short(p, i)).join('')}${c.mover('map')}`}</div></div>`;
+<div class="mapq">${set.limit ? '<div class="mapv" role="img" aria-label="Speed limit" hidden><small>Speed<br>limit</small><b></b><i hidden></i></div>' : ''}${pin ? card() : `<div class="mapu">${going ? '' : '<span class="maps"></span>'}<b data-m="street"></b></div>${going ? `<div class="mapc"><div><b data-m="left"></b><small data-m="far"></small></div>${ico('whole', 'mwhole', 'The whole way')}${ico('find', 'mmode:find', 'Search')}<button class="pill" data-k="mend" data-a="mend" aria-label="Clear the waypoint">End</button></div>` : ''}${ico('star', 'mmode:places', 'Places')}${going ? '' : quick.map(([p, i]) => short(p, i)).join('')}${c.mover('map')}`}</div></div>`;
   };
   const line = (p, i) => `<div class="li"><i class="ci mk" style="background:${backOf(p)}">${c.sign(markOf(p))}</i><div><b>${esc(p.n)}</b><small>${esc(said(p))}</small></div>${ico('map', 'mres:' + i, esc(p.n) + ' on the map')}${pill('Go', 'mrgo:' + i, 1)}</div>`;
   // --- search: saved places, shops and the like by their name or what they are, and streets ---
@@ -592,7 +608,7 @@ window.carMaps = c => {
   const layers = () => {
     const row = (t, d, k, of) => `<div class="li"><div><b>${t}</b>${d ? `<small>${d}</small>` : ''}</div>${of.map(([x, n]) => pill(n, `mset:${k}=${x}`, +set[k] == x || set[k] === x)).join('')}</div>`, ON = [[0, 'Off'], [1, 'On']];
     return `<div class="bar"><h2>On the map</h2>${pill('All', 'mall:1')}${pill('None', 'mall:')}${pill('Done', 'mmode:map', 1)}</div><div class="g scr mapl"><div class="mapn">${Object.entries(LAYERS).map(([k, [n, , color]]) => { const on = !set.off.includes(k); return `<button class="pill mapy" data-k="mlay:${k}" data-a="mlay:${k}" aria-pressed="${on}"><i class="mk" style="background:${on ? color : 'rgba(var(--lift),.122)'}">${layerSign(k)}</i><b>${n}</b></button>`; }).join('')}${zones.length ? `<button class="pill mapy" data-k="mlay:zones" data-a="mlay:zones" aria-pressed="${!set.off.includes('zones')}"><i class="mk">${I('layers')}</i><b>Areas</b></button>` : ''}</div>
-${row('Buildings', homesThere ? '' : 'They come from the game while you drive', 'houses', ON)}${set.houses ? row('Buildings you can go into', `Stand out in another colour${inside ? `. ${inside} known` : ''}`, 'inside', ON) : ''}${row('Street names', '', 'streets', ON)}${row('Names of places', 'From close by', 'names', ON)}${row('Close together as one', 'One sign with their number, until you zoom in', 'group', ON)}${row('Look', 'Automatic goes by the time in the game', 'style', [['night', 'Dark'], ['day', 'Light'], ['auto', 'Automatic']])}${row('Map direction', '', 'north', [[1, 'North up'], [0, 'With the car']])}</div>`;
+${row('Buildings', homesThere ? '' : 'They come from the game while you drive', 'houses', ON)}${set.houses ? row('Buildings you can go into', `Stand out in another colour${inside ? `. ${inside} known` : ''}`, 'inside', ON) : ''}${row('Street names', '', 'streets', ON)}${row('Speed limit sign', 'Of the road you are on, red while you are over it', 'limit', ON)}${row('Names of places', 'From close by', 'names', ON)}${row('Close together as one', 'One sign with their number, until you zoom in', 'group', ON)}${row('Look', 'Automatic goes by the time in the game', 'style', [['night', 'Dark'], ['day', 'Light'], ['auto', 'Automatic']])}${row('Map direction', '', 'north', [[1, 'North up'], [0, 'With the car']])}</div>`;
   };
   const list = () => {
     const near = nearest();
@@ -610,7 +626,7 @@ ${places.map((p, i) => `<div class="li"><i class="ci">${I(p.i)}</i><div><b>${esc
   views.map = () => { made = shape(); return mode == 'places' ? list() : mode == 'find' ? finder() : mode == 'layers' ? layers() : mode == 'edit' && edited ? edit() : map(); };
   views['set-map'] = () => {
     const row = (t, d, k, v, of) => `<div class="li"><div><b>${t}</b>${d ? `<small>${d}</small>` : ''}</div>${of.map(([x, n]) => pill(n, `mset:${k}=${x}`, v == x)).join('')}</div>`, ON = [[0, 'Off'], [1, 'On']];
-    return `<div class="bar"><h2>Maps and fuel</h2>${pill('Done', 'go:settings', 1)}</div><div class="g scr">${row('Map direction', '', 'north', +set.north, [[1, 'North up'], [0, 'With the car']])}${row('Look', 'Automatic goes by the time in the game', 'style', set.style, [['night', 'Dark'], ['day', 'Light'], ['auto', 'Automatic']])}${row('Street names', '', 'streets', +set.streets, ON)}${row('Low fuel warning', 'Offers the way to the nearest gas station', 'warn', set.warn, [[0, 'Off'], [10, '10%'], [15, '15%'], [25, '25%']])}${row('Low fuel sound', '', 'chime', +set.chime, ON)}</div>`;
+    return `<div class="bar"><h2>Maps and fuel</h2>${pill('Done', 'go:settings', 1)}</div><div class="g scr">${row('Map direction', '', 'north', +set.north, [[1, 'North up'], [0, 'With the car']])}${row('Look', 'Automatic goes by the time in the game', 'style', set.style, [['night', 'Dark'], ['day', 'Light'], ['auto', 'Automatic']])}${row('Street names', '', 'streets', +set.streets, ON)}${row('Speed limit sign', 'Of the road you are on, red while you are over it', 'limit', +set.limit, ON)}${row('Low fuel warning', 'Offers the way to the nearest gas station', 'warn', set.warn, [[0, 'Off'], [10, '10%'], [15, '15%'], [25, '25%']])}${row('Low fuel sound', '', 'chime', +set.chime, ON)}</div>`;
   };
   act.mset = v => { const [k, x] = v.split('='); set[k] = k == 'warn' ? +x : k == 'style' ? x : x == '1'; keep(); armed = true; tint = null; if (k == 'chime' && set.chime) chime(); };
   act.mlay = k => { set.off = set.off.includes(k) ? set.off.filter(o => o != k) : [...set.off, k]; keep(); };
@@ -800,7 +816,7 @@ ${places.map((p, i) => `<div class="li"><i class="ci">${I(p.i)}</i><div><b>${esc
 
   /** After each word from the game: true if the page has to be made anew. */
   const heard = m => {
-    if (m.op == 'game') { fuel(m); const v = m.car?.speed; if (v > 4) pace += (v - pace) * .01; return false; }
+    if (m.op == 'game') { fuel(m); const v = m.car?.speed; if (v > 4) pace += (v - pace) * .01; if (shown()) limitSign(); return false; }
     if (m.op == 'roads') { if (m.n < count) { regions.clear(); count = 0; } there = m.n; get(); return false; }
     if (m.op == 'houses') { if (m.n < homes) { tiles.clear(); homes = 0; } homesThere = m.n; getHouses(); return false; }
     if (m.op == 'way') { way = Array.isArray(m.v) ? m.v : []; turning = null; later(); return false; }
@@ -829,6 +845,8 @@ ${places.map((p, i) => `<div class="li"><i class="ci">${I(p.i)}</i><div><b>${esc
 .mapt{display:flex;align-items:center;gap:.8em;padding:.6em 1.2em .6em .8em;border-radius:1.4em;background:var(--map-turn,#1c6b4a);color:#fff;max-width:100%}.mapt>svg{font-size:2.9em;flex:none}.mapt>div{min-width:0}.mapt b{display:block;font-size:1.65em;font-weight:700;line-height:1.1}.mapt small{display:block;font-size:1.2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mapr{position:absolute;right:1em;top:1em;bottom:1em;display:flex;flex-flow:column wrap-reverse;align-content:flex-start;gap:.5em;pointer-events:none}.mapr>*{pointer-events:auto}
 .mapq{position:absolute;left:1em;right:5.4em;bottom:1em;display:flex;flex-wrap:wrap;align-items:flex-end;gap:.6em;pointer-events:none}.mapq>*{pointer-events:auto}
+.mapv{margin-right:calc(100% - 4.4em);width:4.4em;box-sizing:border-box;padding:.3em 0 .25em;text-align:center;border-radius:.55em;background:var(--map-limit,#fff);color:var(--map-limit-ink,#14181c);box-shadow:inset 0 0 0 .14em var(--map-limit,#fff),inset 0 0 0 .26em currentColor,0 .15em .7em rgba(0,0,0,.35);pointer-events:none!important}.mapv[hidden],.mapv i[hidden]{display:none}.mapv small{display:block;font-size:.72em;line-height:1.05;font-weight:700;text-transform:uppercase}.mapv b{display:block;font-size:2.1em;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}.mapv i{display:block;font-size:.72em;font-style:normal;font-weight:700;line-height:1}.mapv.over{background:var(--map-limit-over,#c4231c);color:var(--map-limit-over-ink,#fff);box-shadow:inset 0 0 0 .14em var(--map-limit-over,#c4231c),inset 0 0 0 .26em currentColor,0 .15em .7em rgba(0,0,0,.35)}
+@container (max-height:17em){.mapv{font-size:.8em}}
 .mapu{flex:0 0 100%;display:flex;align-items:center;gap:.9em;pointer-events:none!important;color:#c3d0dc;text-shadow:0 0 .3em #101820,0 0 .3em #101820}.day .mapu{color:#333c45;text-shadow:0 0 .3em #fff,0 0 .3em #fff}.mapu b{font-size:1.2em;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.maps{border:solid currentColor;border-width:0 .15em .15em;text-align:center;font-size:1em;line-height:1.35;white-space:nowrap;flex:none}
 .mapc{display:flex;align-items:center;gap:.5em;padding:.5em .5em .5em 1.1em;border-radius:1.6em;background:rgba(var(--deep,6,26,31),.94);box-shadow:inset 0 0 0 1px rgba(var(--lift),.161);max-width:100%}.mapc>div{margin-right:.6em;min-width:0}.mapc b{display:block;font-size:1.3em;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mapc small{display:block;font-size:1.1em;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mapc>.ci{margin-left:-.5em}
 .mk{color:#fff}.mapl .mapn{justify-content:flex-start;padding:1.1em 1.2em}.mapl .mapn .pill{gap:.6em}.mapl .mapn .pill svg{font-size:1.4em}.mapl h3{font-size:1.1em;font-weight:600;color:var(--dim);padding:.2em 1.3em .3em}.mapl .li .ico{background:rgba(var(--lift),.08)}
@@ -839,6 +857,6 @@ ${places.map((p, i) => `<div class="li"><i class="ci">${I(p.i)}</i><div><b>${esc
 #ask.open{padding:0 .3em 0 1em;border-radius:1.7em;background:rgba(var(--deep,6,26,31),.94);box-shadow:inset 0 0 0 1px rgba(var(--lift),.161)}#ask div{line-height:1.15;margin-right:.6em}#ask b{display:block;font-size:1.15em}#ask small{font-size:1em;color:var(--dim);white-space:nowrap}#ask .pill{height:2.8em}#ask .ico{width:2.8em}`;
   document.head.append(css);
   return { placed: () => { placed(); }, later, show: p => { show(p); S.view = 'map'; }, goTo: p => p ? goTo(p) : act.mend(), offer: q => { if (q.chime) chime(); prompt(q); }, chime,
-    me: () => me && { x: me.x, y: me.y, heading: me.h, street: me.street || '', waypoint: me.way ? [me.way[0], me.way[1]] : null, left: me.way ? Math.round(left()) : null },
+    me: () => me && { x: me.x, y: me.y, heading: me.h, street: me.street || '', limit: me.limit > 0 ? me.limit : null, waypoint: me.way ? [me.way[0], me.way[1]] : null, left: me.way ? Math.round(left()) : null },
     heard, key, drawn: drawnPage, asking: () => !ask.hidden, looking: () => look, entry: () => ({ 'set-map': ['Maps and fuel', 'map', 'Map direction, look, street names, low fuel warning'] }) };
 };

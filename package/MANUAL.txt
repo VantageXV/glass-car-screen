@@ -1,4 +1,4 @@
-GLASS CAR SCREEN 0.31.0: THE MANUAL
+GLASS CAR SCREEN 0.32.0: THE MANUAL
 
 Windows 10 or 11, with Microsoft Edge, Chrome or another Chromium browser. How to install it is in the README beside
 this folder.
@@ -75,6 +75,8 @@ Maps
   skin. They fill in while you play and are kept too. The button with layers switches them off.
 - Search finds streets, shops by name or by what they are, and your own places; or pick a kind, for all of them from the
   nearest. The last places you went to are kept there.
+- The sign with the speed limit is that of the road you are on, in the unit you chose for speed. It is red while you are
+  over it. Settings > Maps and fuel turns it off.
 - With a waypoint, the next turn, the distance and about how long it takes show on the map, and a button for the whole way.
 - Press a place for its card: Go sets the waypoint, the star saves it. A sign for several shops comes closer when pressed.
   Press the map itself to drop a pin. With a controller: select the map (A), move over it, and A again.
@@ -108,6 +110,7 @@ Cars with two screens (such as the Obey Animus)
 - Music mode: the note in Now playing, or Settings > Screens. Now playing then has the second screen to itself.
 - Settings > Screens: which screen is the main one, and whether the pointer and the highlight go on to the other
   screen past the edge. With that off, a small button at the edge switches. The switch button does it at any time.
+- On a tall screen a video in full screen fills the top from edge to edge. The player and the apps below it stay in use.
 - Telemetry has a button for the full screen, without anything beside it.
 - Dash cluster: the car's own, or ours, which then hides the car's own. Customise lets you place, resize, change, add and remove everything on ours. Long names of songs scroll there too.
   Fuel, condition, engine, bodywork, throttle and brake can also be small round gauges (Dial).

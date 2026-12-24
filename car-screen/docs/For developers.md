@@ -122,7 +122,7 @@ car.now.place?.street;                                     // the newest of what
 | `car.on(…)` | What comes |
 | --- | --- |
 | `'car'` | `null` outside a car, or `speed` (metres a second), `gear` (-1 is reverse), `revs`, `maxRevs`, `rpm` (0 to 1), `fuel`, `engineHealth`, `bodyHealth` (0 to 1), `throttle`, `brake`, `steer` (-1 to 1), `handbrake`, `left`, `right`, `lights`, `lightsAuto`, `beam`, `tyres`, `doors`, `name`, `in` (is the player in it), `engine` (does it run) |
-| `'place'` | `x`, `y`, `heading`, `street`, `waypoint` (`[x, y]` or `null`), `left` (metres to go) |
+| `'place'` | `x`, `y`, `heading`, `street`, `limit` (the road's speed limit in m/s, or `null`), `waypoint` (`[x, y]` or `null`), `left` (metres to go) |
 | `'time'` | `minute` of the game's day, `day` (0 is Sunday) |
 | `'controls'` | What the car has and how it stands: `locked`, `doors`, `windows`, `mirrors`, `wipers`, `roof`, `lights`, `ind`, `interior`, `engine`, `siren` |
 | `'radio'` | `on`, `station`, `title`, `artist`, `art`. Needs `"uses": ["music"]` |
@@ -302,7 +302,7 @@ The same things as a script, each as one line:
 
 | Line | When |
 | --- | --- |
-| `{"op":"hello","id":…,"version":1,"carScreen":"0.31.0"}` | The link is made |
+| `{"op":"hello","id":…,"version":1,"carScreen":"0.32.0"}` | The link is made |
 | `{"op":"now","car":{…},"place":{…}}` | Something that you listen to changed. Only the topics that changed are there |
 | `{"op":"pressed","place":…,"button":…}` or `{"op":"pressed","row":…,"button":…}` | A button on a card or in the panel |
 | `{"op":"changed","row":…,"value":…}` | A switch, slider, choice or field in the panel |
