@@ -1,0 +1,11 @@
+{
+  // A function without a page: a script that always works, a panel of settings, and an item for the sidebar and cluster.
+  "id": "example-speed-warning",
+  "name": "Speed warning",
+  "author": "Glass car screen",
+  "about": "Says so when you go faster than you want to",
+  "icon": "gauge",
+  "color": "#d9483b",
+  "background": "warning.js",
+  "example": true
+}

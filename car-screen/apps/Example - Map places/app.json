@@ -1,0 +1,11 @@
+{
+  // No code at all: places on the map from a file. Save map.json while the game runs, and the map changes.
+  "id": "example-places",
+  "name": "My places",
+  "author": "Glass car screen",
+  "about": "Places, a house of your own and an area on the map, from a file",
+  "icon": "pin",
+  "color": "#c0567a",
+  "map": "map.json",
+  "example": true
+}

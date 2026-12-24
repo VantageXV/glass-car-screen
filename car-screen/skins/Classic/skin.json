@@ -1,0 +1,8 @@
+{
+  "name": "Classic",
+  "author": "Glass car screen",
+  "colors": { "text": "#fff6e4", "dim": "#e2d2b4", "buttons": "#f3e6c8", "buttonText": "#3a2413", "panel": "#3a2413", "bars": "#24160b", "lines": "#ffe9c4", "warning": "#ffbf47" },
+  "corners": 0.8,
+  "background": ["#7a4c2a", "#4a2b17", "#1f1209"],
+  "dials": { "faceColor": "#f2e8d0", "rimColor": "#b08d57", "color": "#2b1a10", "valueColor": "#2b1a10", "needleColor": "#b3261e", "redColor": "#b3261e", "hubColor": "#2b1a10", "needle": "wedge", "valueSize": 13 }
+}

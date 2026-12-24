@@ -1,0 +1,38 @@
+{
+  // Copy this folder, give the copy a new name and change what you like. Take out what you don't need:
+  // everything you leave out looks as in the default. README.txt in the skins folder explains every line.
+  "name": "Example",
+  "author": "Your name",
+
+  "colors": {
+    "text": "#ffffff",
+    "dim": "#c9c9d1",
+    "buttons": "#ff5a1f",
+    "buttonText": "#1a0a04",
+    "panel": "#17181c",
+    "bars": "#0e0f12",
+    "lines": "#ffffff",
+    "good": "#39e07a",
+    "warning": "#ffc14d",
+    "bad": "#ff3b2f",
+    "info": "#4da3ff"
+  },
+  "corners": 1.2,
+  "background": "background.svg",
+
+  // Pictures of a face and a needle. Both are square. The needle points straight up in its picture.
+  "dials": {
+    "face": "face.svg",
+    "needlePicture": "needle.svg",
+    "color": "#e9e9ee",
+    "redColor": "#ff3b2f",
+    "start": -120,
+    "sweep": 240,
+    "valueY": 76
+  },
+  "speed": { "max": { "mph": 200, "kmh": 320, "kn": 180 } },
+
+  // An .svg icon takes the colour the car screen gives it, such as green for lights that are on.
+  "icons": { "fuel": "icons/fuel.svg" },
+  "apps": { "radio": "icons/radio.svg" }
+}

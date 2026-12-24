@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/car-screen.css">
+<script src="/car-screen.js"></script>
+<style>
+.top { display: flex; align-items: baseline; justify-content: space-between; padding: .4rem .6rem }
+.top b { font-size: 5rem; line-height: 1 }
+.now { display: flex; align-items: center; gap: 1.2rem }
+.now img { width: 6rem; height: 6rem; border-radius: .6rem; object-fit: cover }
+.now div { flex: 1 } .now b { display: block; font-size: 1.6rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+#apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 1.4rem .6rem; align-content: start }
+#apps button { display: grid; justify-items: center; gap: .5rem; font-weight: 500 }
+</style>
+
+<div class="top"><b data-car="clock"></b><span class="dim" data-car="street"></span></div>
+<div class="panel now">
+  <img data-car-art alt="">
+  <div><b data-car="title"></b><small data-car="artist"></small></div>
+  <button class="icon" data-media="previous" data-icon="prev" aria-label="Previous"></button>
+  <button class="icon main" data-media="toggle" data-icon="play" id="play" aria-label="Play or pause"></button>
+  <button class="icon" data-media="next" data-icon="next" aria-label="Next"></button>
+</div>
+<div class="panel fill scroll" id="apps"></div>
+
+<script>
+const playing = () => { document.getElementById('play').dataset.icon = car.now.radio?.on || car.now.media?.playing ? 'pause' : 'play'; };
+car.on('radio', playing); car.on('media', playing);
+car.on('apps', apps => {
+  document.getElementById('apps').replaceChildren(...apps.map(a => {
+    const b = document.createElement('button'), t = document.createElement('span');
+    b.className = 'plain'; b.innerHTML = a.html; t.textContent = a.name; b.append(t);
+    b.onclick = () => car.open(a.id);
+    return b;
+  }));
+});
+</script>

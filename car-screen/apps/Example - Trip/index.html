@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/car-screen.css">
+<script src="/car-screen.js"></script>
+
+<style>.grid { grid-template-columns: repeat(4, 1fr) } @media (max-aspect-ratio: 2) { .grid { grid-template-columns: 1fr 1fr } }</style>
+<div class="grid">
+  <div class="panel"><small>Distance</small><div class="value" id="far">–</div></div>
+  <div class="panel"><small>Average speed</small><div class="value" id="average">–</div></div>
+  <div class="panel"><small>Top speed</small><div class="value" id="top">–</div></div>
+  <div class="panel"><small>Fuel used</small><div class="value" id="used">–</div></div>
+</div>
+<div class="panel fill center">
+  <!-- Filled in by the car screen itself: no script needed for these. -->
+  <div class="value huge" data-car="speed"></div>
+  <small><span data-car="speedUnit"></span> <span data-car="street"></span></small>
+</div>
+<div class="bar"><h2 id="time"></h2><button class="main" id="reset">Start over</button></div>
+
+<script>
+const fresh = () => ({ metres: 0, seconds: 0, top: 0, fuel: 0 });
+let trip = fresh(), last = 0, fuel = null;
+const show = (id, text) => { document.getElementById(id).textContent = text; };
+
+car.ready.then(() => {
+  trip = car.load('trip', trip); // what was kept the last time
+  car.on('car', c => {
+    const now = performance.now(), dt = last ? (now - last) / 1000 : 0;
+    last = now;
+    if (c && dt < 2) {
+      if (c.speed > .5) { trip.metres += c.speed * dt; trip.seconds += dt; }
+      trip.top = Math.max(trip.top, c.speed || 0);
+      if (fuel != null && c.fuel < fuel) trip.fuel += fuel - c.fuel;
+      fuel = c.fuel;
+    }
+    draw();
+  });
+  setInterval(() => car.save('trip', trip), 5000);
+});
+function draw() {
+  show('far', car.distance(trip.metres));
+  show('average', (trip.seconds ? car.speed(trip.metres / trip.seconds) : 0) + ' ' + car.speedUnit());
+  show('top', car.speed(trip.top) + ' ' + car.speedUnit());
+  show('used', Math.round(trip.fuel * 100) + '%');
+  show('time', `${Math.floor(trip.seconds / 60)} min on the road`);
+}
+document.getElementById('reset').onclick = () => { trip = fresh(); car.save('trip', trip); draw(); car.say('Trip started over'); };
+</script>

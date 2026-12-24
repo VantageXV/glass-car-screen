@@ -1,0 +1,153 @@
+GLASS CAR SCREEN 0.30.0: THE MANUAL
+
+Windows 10 or 11, with Microsoft Edge, Chrome or another Chromium browser. How to install it is in the README beside
+this folder.
+
+It uses your default browser if that is Chrome, Edge, Brave, Vivaldi, Opera or Chromium. Otherwise, or if that
+doesn't start, it uses Microsoft Edge or Google Chrome.
+
+Built-in apps (no phone needed)
+- The game starts car-screen.exe by itself. There is nothing to open first.
+- YouTube, Spotify, Maps, a browser and Telemetry are there from the start. In Browser, open a site and press Add as app
+  to put it on the car's own apps page. Hold its icon (or hold A / Enter) to pick another icon or colour.
+- The websites run in Microsoft Edge WebView2, which Windows 11 has built in, and never make sound on the PC itself: it
+  only comes from the car. If WebView2 is missing, the
+  websites run in a hidden window of your browser instead, and the log says so.
+- The play and pause keys of your keyboard don't reach the car screen; its own buttons and the ones you set do.
+- If Windows has HDR on and the game has it off, videos are brought back to normal colours by themselves. In every
+  other case they are left as they are.
+- To sign in to your apps, open "Open car screen" (the program in this folder) before you start the game. It lists your
+  apps: pick one, sign in with your own mouse and keyboard, and close its window. The game uses the same saved logins.
+  The first time it offers a shortcut on your desktop. You can leave it open: it closes by itself when the game's car
+  screen starts.
+- A login made in the game is saved within about 30 seconds.
+- Logins and settings are kept in %LOCALAPPDATA%\Glass car screen, the same for every car. Delete that folder to
+  start again, and never share it: it holds your logins.
+- Settings > Sidebar: show it never, only in full screen, or always; left, right, top or bottom; any size from
+  100 to 220%. Turn each item on or off, pick icon, dial or text, and drag the rows (or the items in the bar) into order.
+  Give an item its own size with its % button, or drag the corner of the item in the bar. If it doesn't all fit, everything shrinks
+  to the smallest readable size, and then the items marked "No room" stay off.
+- Sliders with a controller or keys: select one, move left and right, then select again (or Back) to let go.
+- Settings > Performance: 8, 16, 24 or 30 updates a second, for the screen and for video. Lower is easier on the game.
+  The graphics chip draws the screen and plays video, whichever one your browser normally uses. If pictures look wrong,
+  turn that off there and restart the game: the processor does it then, which is slower.
+- Telemetry > Edit: tap a label to switch between icon or dial, and text.
+- Headlight icon: green is low beam, blue is high beam, and an A means automatic.
+- Wiper icon: green while they wipe, and an A means automatic, which follows the rain. They need the engine running and an
+  unbroken windscreen. On keeps them going in dry weather too.
+- Settings > Units: speed, distance, fuel and clock.
+- The last two apps you used stay open. The second one sits in a miniplayer: drag its top bar to move it,
+  drag a corner to resize it, or use its buttons to make it the main app or close it.
+- After 6 seconds without a touch, the app you're in fills the screen, or a big player card if music is playing.
+  Any touch or key brings the panels back. Change it or turn it off in Settings > Screen.
+
+In the car
+- LB + RB (or F2) moves the camera to the screen and back. D-pad or arrow keys move, A or Enter selects,
+  the right stick click or the mouse gives a cursor. The hints on the screen show the buttons you have set, in a strip of their own below the page.
+  Settings > Screen turns them off.
+- Hold LB + RB (or F2) for most of a second to turn the screen off or on. It remembers that for the next time.
+  A short press while it is off shows which button to hold. The car's own radio carries on while the screen is off.
+- When the screen is off, the engine is off, or you're not in or near a car with a screen, the app stops itself and
+  uses next to nothing. It wakes at once, with your apps where you left them. After five minutes it also closes the
+  websites to free memory, and opens them again at the same place.
+- The last two apps come back, paused, the next time you play.
+- Text boxes: select one and type on your own keyboard. The keyboard on the screen comes up too, and goes away at the
+  first key you type. Settings > Screen > Keyboard on the screen: in text boxes, with a controller only, or only when you
+  press its button. That button is at the top of every website and has a ring while a text box is in use.
+- Settings > Resolution: how many pixels each screen of this car is drawn with, from half to double its original, with the
+  same shape. Higher is sharper and takes more of the PC: at double, the picture takes about 170 MB of the graphics card's
+  memory in the Dubsta and 390 MB in the Animus (42 and 96 MB by themselves).
+- Brightness is in Settings > Screen, volume in Settings > Sound and now playing.
+- Stopping the engine, or walking more than about 20 m from the car, pauses what was playing. It carries on when you're back.
+- The game's radio and the apps never play together: starting one stops the other.
+- On demand (podcasts and mixes on the game's radio): Game radio, the button with three dots, On demand. Then
+  there is a list to choose from. While an episode plays, the player has its picture and a seek bar. The list is off at first.
+- The clock shows the game's own time.
+
+Maps
+- The game's own roads and streets, the shops and other places, the waypoint and the game's way to it. The first time, the
+  roads fill in from around you outwards while you play. They are kept in the data folder above, on your PC. The names
+  of streets and shops come from the game each time.
+- The buttons on the right: keep the map on the car (it comes closer, and moves with it until you press it again, or move
+  or zoom the map), zoom, north up or turned with the car, and what the map shows: each kind of place, street names, the
+  names of places, close shops as one sign with their number, a dark or light map, or by the time in the game.
+- Buildings, in the shapes of the game's own map; those you can go into stand out in another colour, which follows the
+  skin. They fill in while you play and are kept too. The button with layers switches them off.
+- Search finds streets, shops by name or by what they are, and your own places; or pick a kind, for all of them from the
+  nearest. The last places you went to are kept there.
+- With a waypoint, the next turn, the distance and about how long it takes show on the map, and a button for the whole way.
+- Press a place for its card: Go sets the waypoint, the star saves it. A sign for several shops comes closer when pressed.
+  Press the map itself to drop a pin. With a controller: select the map (A), move over it, and A again.
+- Places: save where you are or where a pin is, with a name and an icon. The star puts a place on the map as a button, so
+  one press sets the waypoint.
+- Low fuel: a chime, a fuel sign that blinks in the corner, then an offer to set the waypoint to the nearest gas station.
+  One honk takes it, and it goes away by itself after 10 seconds. A gas station that the map doesn't have yet is remembered when you fill up there.
+  Change or turn it off in Settings > Maps and fuel.
+
+Car controls (the door in the dock)
+- Doors: every door, the bonnet, the boot and every window that this car has, the locks, and all doors or windows at once.
+- Switches: mirrors (automatic, folded, open), headlights, wipers, indicators and hazards, interior light, roof, engine,
+  siren and horn. What a car hasn't got isn't shown. Automatic mirrors fold when the car is locked, as in the game.
+- Switching the engine off also turns the screen off, so it asks for a second press.
+- Car status is an item for the dash cluster and for the sidebar: icons, text or a small car (cluster only). Settings > Car
+  status chooses its symbols, and whether it shows only what is on.
+
+Cars with two screens (such as the Obey Animus)
+- The button with two screens on it, at the top of an app, moves the app to the other screen. It stays there until you
+  move it back. The second screen turns on for it, and off again once it is empty.
+- Music mode: the note in Now playing, or Settings > Screens. Now playing then has the second screen to itself.
+- Settings > Screens: which screen is the main one, and whether the pointer and the highlight go on to the other
+  screen past the edge. With that off, a small button at the edge switches. The switch button does it at any time.
+- Telemetry has a button for the full screen, without anything beside it.
+- Dash cluster: the car's own, or ours, which then hides the car's own. Customise lets you place, resize, change, add and remove everything on ours. Long names of songs scroll there too.
+  Fuel, condition, engine, bodywork, throttle and brake can also be small round gauges (Dial).
+- The Paragon has two small dials as well, so its cluster has a layout of its own. The other cars share one.
+- Skins: Settings > Skins. Each is a folder in the skins folder beside this file; its README.txt says how to make your
+  own. For a new version, copy its files over the old ones instead of deleting the folder first, so that yours stay.
+- The dash button on an open app shows it on the dash cluster. Open the app again to bring it back.
+
+Music mode: the note in the player
+- On a single screen (Dubsta, Paragon) what plays fills the screen while you don't touch it, and gets small again when you
+  do. With the note off, music never fills the screen by itself. On tall screens and cars with two, music gets a part of
+  its own instead.
+
+Apps, mods and redesigns by others
+- Apps: put an app's folder in the apps folder beside this file. It shows within two seconds, also while the game runs.
+- Settings > Apps and mods lists them, with a switch for each, what each may do, and what is wrong with one that fails.
+  An app that wants the internet, or to control the car, asks you once. Apps can't read your files or logins.
+- Mods that run in the game can link up by themselves: their places and houses show on Maps, their buttons as an app or
+  in Car controls, and their readings in the sidebar and the dash cluster. When the mod goes, so does all of that.
+- Maps' filters (the button with layers) turn each app's or mod's places on or off.
+- Skins can bring a home screen, Telemetry and dash cluster of their own: Settings > Skins > Its own pages.
+- To make your own: docs\For developers.md, the examples in apps (off until you turn them on), and
+  "Try apps without the game.cmd", which opens the car screen in a window with a made-up car.
+
+Tall screens (such as the Benefactor Schafter S)
+- Two apps at once, one in the top half and one in the bottom half. Drag an app by its title well into the other half,
+  or press the button with two halves on it at the top of the app. The other half is then free for the next app.
+- Drag the line between them to give one more room: it stops at a third, a half and two thirds. Dragged all the way, it
+  closes that half. Pressed (or selected with a controller), it has buttons for the same sizes, to swap the two, to
+  keep them as a pair, and for one app over the whole screen.
+- Pairs: two apps kept together. They are on the home page, and one press opens both, each in its half.
+- The player stays where you put it, also when nothing is touched for a while. The button with four corners in it shows
+  what plays over the whole screen; press it again, or open an app, to go back.
+- Music mode: the note in the player. Now playing has a half to itself, with the app you use in the other one.
+- A miniplayer let go at the top or the bottom edge fills that half.
+- The keyboard covers the half you are not typing in.
+- Settings > Screens: which half is on top, the player's line at the bottom, and the pairs.
+
+Your own phone instead: Settings > Apps > My phone
+1. Settings > About phone > Software information: tap Build number seven times.
+2. Settings > Developer options: turn on USB debugging.
+   If it is greyed out, turn off Settings > Security and privacy > Auto Blocker first.
+3. Plug the phone into the PC, unlock it, and tap Allow when it asks about USB debugging.
+- Add apps lists everything on your phone. Apps > Edit takes one off this screen; it never uninstalls it.
+- Telemetry is there too, even before a phone is connected.
+- Right-click or Esc is Android's Back. The Home key returns to the car's own buttons.
+
+When you're done, turn USB debugging off and Auto Blocker back on if you like.
+If the window doesn't open, a message says why. More is in desktop.log, in the folder with the settings.
+
+Glass Car Screen is free software, GPL-3.0-or-later. The licenses folder has its licence, the credits, and the licences of
+what it uses. The scrcpy folder holds files from the official scrcpy 5.2 release (Apache License 2.0), and
+WebView2Loader.dll is from Microsoft's WebView2 SDK, copyright (C) Microsoft Corporation; both are unchanged.

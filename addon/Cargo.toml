@@ -1,0 +1,24 @@
+[workspace]
+resolver = "3"
+members = ["addon", "gpu", "loader", "core", "hle", "formats", "ui"]
+
+[workspace.package]
+version = "0.30.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+
+[workspace.dependencies]
+anyhow = "1.0.104"
+tracing = "0.1.44"
+windows-sys = "0.61.2"
+windows = "0.62.2"
+larp-gpu = { path = "gpu" }
+larp-loader = { path = "loader" }
+larp-core = { path = "core" }
+larp-hle = { path = "hle" }
+larp-formats = { path = "formats" }
+larp-ui = { path = "ui" }
+
+[profile.release]
+panic = "unwind"
+strip = true

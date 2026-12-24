@@ -1,0 +1,9 @@
+{
+  // A skin that also brings pages of its own, in place of the car screen's. Copy this folder and change them.
+  "name": "Example redesign",
+  "author": "Glass car screen",
+  "background": ["#1a1030", "#07060d"],
+  "corners": 0.6,
+  "colors": { "text": "#f4effc", "dim": "#b3a7cc", "buttons": "#ffb54d", "buttonText": "#221400", "panel": "#1d1433", "bars": "#0d0818", "lines": "#cbb7ff" },
+  "pages": { "home": "home.html", "telemetry": "telemetry.html", "cluster": "cluster.html" }
+}

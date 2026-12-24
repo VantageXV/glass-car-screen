@@ -1,0 +1,14 @@
+{
+  // x and y are metres in the game's world. To find a place: the game's own coordinates, or a mod that shows them.
+  "places": [
+    // "owned" lights up the building itself in this colour. "near": "always" shows it however far the map is.
+    { "id": "home", "x": 0, "y": 0, "name": "My house", "note": "Owned", "icon": "home", "color": "#f2b33d", "owned": true, "big": true, "near": "always" },
+    { "id": "meet", "x": 220, "y": -140, "name": "Car meet", "note": "Fridays at 10 PM", "icon": "car" },
+    // An icon can be a picture in this folder, or a drawing: a path on a square of 24 x 24.
+    { "id": "jump", "x": -260, "y": 180, "name": "Stunt jump", "icon": "M4 19h16M5 16 17 6M11 6h6v6", "color": "#8d4fe0" }
+  ],
+  "areas": [
+    { "x": 220, "y": -140, "r": 120, "color": "#4c9dff", "name": "Meet" },
+    { "points": [[-400, -300], [-150, -330], [-120, -80], [-380, -60]], "color": "#e0574f", "name": "Stay out", "dashed": true }
+  ]
+}

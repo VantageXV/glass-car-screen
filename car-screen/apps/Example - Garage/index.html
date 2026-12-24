@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/car-screen.css">
+<script src="/car-screen.js"></script>
+
+<div class="panel fill scroll" id="houses"><p class="dim">Start the example mod: docs/mods/garage.py</p></div>
+<div class="bar">
+  <button data-do="lock true"><span data-icon="lock"></span>Lock car</button>
+  <button data-do="lock false"><span data-icon="unlock"></span>Unlock</button>
+</div>
+
+<script>
+// The mod sends { houses: [{ id, name, price, owned, open }] }, and this shows them.
+let houses = [];
+car.on('told', data => { houses = data.houses || []; draw(); });
+car.on('mod', here => { if (here) car.tell({ want: 'houses' }); });
+
+function draw() {
+  const list = document.getElementById('houses');
+  list.replaceChildren(...houses.map(h => {
+    const row = document.createElement('div'), words = document.createElement('div'), name = document.createElement('b'), note = document.createElement('small'), go = document.createElement('button'), act = document.createElement('button');
+    row.className = 'row';
+    name.textContent = h.name; note.textContent = h.owned ? (h.open ? 'Garage open' : 'Garage shut') : '$' + h.price.toLocaleString();
+    go.textContent = 'Map'; go.onclick = () => car.map.show({ x: h.x, y: h.y, name: h.name });
+    act.textContent = h.owned ? (h.open ? 'Close' : 'Open') : 'Buy'; act.className = 'main';
+    act.onclick = () => car.tell({ do: h.owned ? 'door' : 'buy', id: h.id });
+    words.append(name, note); row.append(words, go, act);
+    return row;
+  }));
+}
+</script>

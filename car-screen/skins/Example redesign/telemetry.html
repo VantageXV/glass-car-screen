@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/car-screen.css">
+<script src="/car-screen.js"></script>
+<style>
+.arc { --v: 0; width: min(46vw, 62vh); aspect-ratio: 1; border-radius: 50%; display: grid; place-content: center; justify-items: center;
+  background: radial-gradient(closest-side, #120b22 78%, #0000 79%), conic-gradient(from 225deg, var(--on) calc(var(--v) * 270deg), rgba(var(--lift), .14) 0 270deg, #0000 0) }
+.arc b { font-size: 4.6rem; line-height: 1 }
+</style>
+<div class="fill center" style="grid-auto-flow:column;gap:3rem">
+  <div class="arc" data-car-bar="speed"><b data-car="speed"></b><small data-car="speedUnit"></small></div>
+  <div class="arc" data-car-bar="revs"><b data-car="gear"></b><small data-car="revs"></small></div>
+</div>
+<div class="grid">
+  <div class="panel"><small>Fuel</small><div class="meter" data-car-bar="fuel"></div></div>
+  <div class="panel"><small>Engine</small><div class="meter" data-car-bar="engine"></div></div>
+  <div class="panel"><small>Bodywork</small><div class="meter" data-car-bar="body"></div></div>
+</div>

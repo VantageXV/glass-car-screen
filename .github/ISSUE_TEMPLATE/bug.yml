@@ -1,0 +1,46 @@
+name: Something doesn't work
+description: A problem with the car screen
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Which app or button, and whether it happens every time.
+    validations: { required: true }
+  - type: dropdown
+    id: car
+    attributes:
+      label: Car
+      options: [Benefactor Dubsta, Obey Animus, Benefactor Schafter S, Enus Paragon, More than one]
+    validations: { required: true }
+  - type: dropdown
+    id: loader
+    attributes:
+      label: Loaded with
+      options: [VISE, LarpMoreBetter by itself]
+    validations: { required: true }
+  - type: input
+    id: build
+    attributes:
+      label: Your build and its version
+      placeholder: "for example: LarpMoreBetter 0.8.1, and VISE 0.9.10"
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Version of the car screen
+      placeholder: "0.30.0"
+    validations: { required: true }
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        Drop car_screen.log here (in "plugins" or "mods"), and vise.log if you use VISE.
+        Look through them first: folder names in them can hold your Windows user name.
+        Never share the folder %LOCALAPPDATA%\Glass car screen. It holds your logins.
+  - type: input
+    id: pc
+    attributes:
+      label: Graphics card and Windows version

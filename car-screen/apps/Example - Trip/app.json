@@ -1,0 +1,11 @@
+{
+  // An app with a page. It is off until you turn it on in Settings > Apps and mods, because of "example".
+  "id": "example-trip",
+  "name": "Trip",
+  "author": "Glass car screen",
+  "about": "How far, how fast and how much fuel, since you last started it over",
+  "icon": "road",
+  "color": "#2b7fd0",
+  "page": "index.html",
+  "example": true
+}

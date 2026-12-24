@@ -1,0 +1,9 @@
+{
+  "name": "Neon",
+  "author": "Glass car screen",
+  "colors": { "buttons": "#ff4fd8", "buttonText": "#2a0030", "panel": "#1a0638", "bars": "#10031f", "good": "#3dffb0", "info": "#38e1ff", "bad": "#ff3d77" },
+  "background": ["#12002e", "#5a0f78", "#ff5aa5"],
+  // No needle at all: a bar that fills, with the number large in the middle.
+  "dials": { "faceColor": "#0b0118ee", "rimColor": "#00000000", "ticks": false, "numbers": false, "needle": "none", "bar": "#38e1ff", "barWidth": 9, "barRadius": 42, "glow": "#38e1ff", "glowWidth": 34, "valueY": 58, "valueSize": 27, "unitY": 72 },
+  "rpm": { "bar": "#ff4fd8", "glow": "#ff4fd8" }
+}

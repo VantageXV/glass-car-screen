@@ -1,0 +1,8 @@
+{
+  "name": "Blue glow",
+  "author": "Glass car screen",
+  "colors": { "buttons": "#8cc8ff", "buttonText": "#04213d", "panel": "#071a33", "bars": "#040f20", "info": "#59b2ff" },
+  "background": ["#0a2a55", "#0b1d3a", "#030812"],
+  // The light follows the needle round the dial.
+  "dials": { "faceColor": "#02060dee", "rimColor": "#2f8bff66", "needleColor": "#ffffff", "glow": "#1e86ff", "glowWidth": 30, "bar": "#7cc4ff", "barWidth": 1.4, "barRadius": 47, "needle": "long" }
+}
