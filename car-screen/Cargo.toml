@@ -1,6 +1,6 @@
 [package]
 name = "car-screen"
-version = "0.34.0"
+version = "0.34.1"
 default-run = "car-screen"
 edition = "2024"
 license = "GPL-3.0-or-later"

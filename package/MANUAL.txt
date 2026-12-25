@@ -1,4 +1,4 @@
-GLASS CAR SCREEN 0.34.0: THE MANUAL
+GLASS CAR SCREEN 0.34.1: THE MANUAL
 
 Windows 10 or 11, with Microsoft Edge, Chrome or another Chromium browser. How to install it is in the README beside
 this folder.

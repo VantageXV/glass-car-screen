@@ -140,13 +140,13 @@ ${[[0, 1, 118], [1, 0, 118], [2, 1, 184], [3, 0, 184]].map(([i, left, y]) => {
   const css = document.createElement('style');
   css.textContent = `
 #s:not(.tall){grid-template-rows:minmax(0,1fr)}#s:not(.tall) #dock{padding:.7em 0}#s:not(.tall) #dock button{height:auto;flex:0 1 4.2em;min-height:0}
-.fns{flex:1;min-height:0}.fc{display:flex;flex-direction:column;gap:.8em;padding:1em 1.2em;overflow:hidden}
-.fc .car{flex:1;min-height:0;display:grid;grid-template:auto minmax(0,1fr) auto/7em minmax(0,1fr) minmax(0,1fr) 7em;gap:.5em .4em;align-items:center;justify-items:center}.fc .plan{grid-area:2/2/3/4;width:100%;height:100%;min-height:0}
+.fns{flex:1;min-height:0}.fc{container-type:inline-size;display:flex;flex-direction:column;gap:.8em;padding:1em 1.2em;overflow:hidden auto}
+.fc .car{flex:1 0 15em;min-height:0;display:grid;grid-template:auto minmax(0,1fr) auto/7em minmax(0,1fr) minmax(0,1fr) 7em;gap:.5em .4em;align-items:center;justify-items:center}.fc .plan{grid-area:2/2/3/4;width:100%;height:100%;min-height:0}
 .p1{grid-area:1/1/2/3}.p3{grid-area:1/3/2/5}.p0{grid-area:3/1/4/3}.p2{grid-area:3/3/4/5}.fp.bn{grid-area:2/1}.fp.bt{grid-area:2/4}
 .fp{display:grid;justify-items:center;gap:.3em}.fp small{font-size:1.1em;color:var(--dim)}.fp span{display:flex;gap:.5em}
 .fb{height:3.2em;min-width:6.4em;padding:0 .9em;border-radius:1.6em;background:rgba(var(--lift),.149);display:inline-flex;align-items:center;justify-content:center;gap:.5em}.fb svg{font-size:1.7em}.fb b{font-size:1.1em;font-weight:600}.fb[aria-pressed=true],.ft [aria-pressed=true]{background:var(--on);color:var(--onink)}
-.ft{display:flex;flex-wrap:wrap;justify-content:center;gap:.6em}.ft svg{font-size:1.6em}.ft b{font-weight:600}
-#s.tall .fc{overflow-y:auto}#s.tall .fc .car{flex:none;height:21em}#s.tall .ft{flex:none}
+@container (max-width:32em){.fc .fb{min-width:5.6em;padding:0 .5em;gap:.3em}.fc .fp span{gap:.3em}}.ft{display:flex;flex-wrap:wrap;justify-content:center;gap:.6em;flex:none}.ft svg{font-size:1.6em}.ft b{font-weight:600}
+#s.tall .fc .car{flex:none;height:21em}
 .fl{padding:.3em 1.4em}.fr{padding:.75em 0;display:flex;align-items:center;flex-wrap:wrap;gap:.5em}.fr+.fr{border-top:1px solid rgba(var(--lift),.141)}.fr>div{flex:1}.fr b{display:block;font-size:1.3em;font-weight:600}.fr small{font-size:1.05em;color:var(--dim)}
 .plan{display:block}.plan path{fill:none;stroke:rgba(var(--lift),.400);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.plan .bd{fill:rgba(var(--lift),.078);stroke:rgba(var(--lift),.651)}.plan .ln{stroke:rgba(var(--lift),.251)}
 .plan .pt{stroke:none}.plan .pt[data-on=on],.plan .pt[data-on=gone]{fill:#ff6a4dcc}.plan .dr{stroke-width:7}.plan .dr.shut{stroke:#fff}.plan .dr.open{stroke:var(--bad)}.plan .dr.shut:not([data-on=off]),.plan .dr.open:not([data-on=on]){display:none}

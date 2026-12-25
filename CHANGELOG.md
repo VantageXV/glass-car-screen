@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.34.1
+
+- Car controls and Telemetry fit small parts of a split screen: no more buttons and numbers on top of each other
+
 ## 0.34.0
 
 - The screen can be split into two, three or four parts, each with an app of its own, in every car: drag apps from part to part by their title, and the lines between them to give one more room

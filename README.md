@@ -5,7 +5,7 @@
 **A real, working touchscreen for the dashboards of GTA VI's cars.**
 Maps with the game's own streets, YouTube and Spotify through the car's speakers, the game's radio, live telemetry, and switches for the doors, windows and lights.
 
-![Version](https://img.shields.io/badge/version-0.34.0_beta-2f8bff)
+![Version](https://img.shields.io/badge/version-0.34.1_beta-2f8bff)
 ![Game](https://img.shields.io/badge/game-1.0.2.1-444)
 ![Platform](https://img.shields.io/badge/Windows-10_%7C_11-444)
 ![Loads with](https://img.shields.io/badge/loads_with-VISE_%7C_LarpMoreBetter-1fae7a)
@@ -13,14 +13,14 @@ Maps with the game's own streets, YouTube and Spotify through the car's speakers
 
 [**Download**](../../releases) · [Install](#install) · [Controls](#controls) · [Make your own apps](#make-your-own) · [Help](#help)
 
-<img src="docs/images/home.png" width="820" alt="The home screen: the game's time, five apps and the radio">
+<img src="docs/images/home.png" width="820" alt="The home screen: the game's time, apps and the radio">
 
 </div>
 
 It is a separate add-on. **No file of the game, of your build or of a mod loader is changed or replaced**, and taking it out is deleting a few files.
 
 > [!NOTE]
-> This is the first public release, and a beta. With LarpMoreBetter, earlier versions have been played in the game. Loading it with VISE, and what is new since 0.29, have so far been tested outside the game only. If something is off, [please say so](../../issues/new/choose).
+> This is a beta. With LarpMoreBetter, versions up to 0.31 have been played in the game. Loading it with VISE, and what is new since then, such as the split screen and the speed limit sign, have so far been tested outside the game only. If something is off, [please say so](../../issues/new/choose).
 
 The pictures here are the screen itself, showing a made-up town and a made-up radio station. In the game, both are the game's own.
 
@@ -49,8 +49,18 @@ The pictures here are the screen itself, showing a made-up town and a made-up ra
 - The game's own TV channels, live, with adverts, news and shows.
 - The game's radio with station logos, song names and on-demand episodes. Radio, TV and apps never play over each other.
 - Sign in on your desktop with your own mouse and keyboard, before you start the game.
-- Two apps at once, a miniplayer, and a music mode.
+- A miniplayer, and a music mode.
 - Your own Android phone on the screen, over USB, if you want.
+
+<br clear="right">
+
+### Up to four apps at once
+
+<img align="right" width="430" src="docs/images/split-screen.png" alt="Car controls, Maps and Telemetry beside each other">
+
+- Split the screen into two, three or four parts, each with an app of its own, in every car.
+- Drag an app by its title to another part, and the lines between the parts to give one more room.
+- One press gives an app the whole screen, and another brings the rest back.
 
 <br clear="right">
 
@@ -88,7 +98,7 @@ Colours, backgrounds, icons, dials, or whole pages. Several come with it, and a 
 | --- | --- | --- |
 | **Benefactor Dubsta** | One wide screen | Yes |
 | **Obey Animus** | Two, one above the other. Any app can go on either | Yes |
-| **Benefactor Schafter S** | One tall screen that fits two apps, one above the other | Yes |
+| **Benefactor Schafter S** | One tall screen, with room for apps above and beside each other | Yes |
 | **Enus Paragon** | One wide screen | Yes, over both dials and the two small ones |
 
 <p align="center"><img height="420" src="docs/images/tall-screen.png" alt="The Schafter S's tall screen with Maps above and Telemetry below"></p>
@@ -102,7 +112,7 @@ You need the game in version **1.0.2.1**, on Windows 10 or 11, with Microsoft Ed
 [VISE](https://github.com/letilav0/VISE) loads plugins into the Windows builds it supports, so this way isn't tied to one of them.
 
 1. Install [VISE for Windows](https://github.com/letilav0/VISE/releases) 0.9.10 or newer, as its page says: its files go beside your build's own `.exe`.
-2. Get `glass-car-screen-0.34.0-VISE.zip` from [Releases](../../releases).
+2. Get `glass-car-screen-0.34.1-VISE.zip` from [Releases](../../releases).
 3. Put its `plugins` and `car-screen` folders in that same folder, and let Windows merge `plugins`.
 
 ```
@@ -114,7 +124,7 @@ the folder with your build's .exe
 
 ### LarpMoreBetter 0.8.1, without VISE
 
-1. Get `glass-car-screen-0.34.0-LarpMoreBetter.zip` from [Releases](../../releases).
+1. Get `glass-car-screen-0.34.1-LarpMoreBetter.zip` from [Releases](../../releases).
 2. Put its `mods` and `car-screen` folders beside `larp-launcher.exe`.
 
 Then start the game as always, get in one of the four cars, start the engine and press **F2** or **LB + RB**.
