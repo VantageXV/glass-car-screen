@@ -1,4 +1,4 @@
-GLASS CAR SCREEN 0.32.1: THE MANUAL
+GLASS CAR SCREEN 0.33.0: THE MANUAL
 
 Windows 10 or 11, with Microsoft Edge, Chrome or another Chromium browser. How to install it is in the README beside
 this folder.
@@ -118,6 +118,9 @@ Cars with two screens (such as the Obey Animus)
 - The Paragon has two small dials as well, so its cluster has a layout of its own. The other cars share one.
 - Skins: Settings > Skins. Each is a folder in the skins folder beside this file; its README.txt says how to make your
   own. For a new version, copy its files over the old ones instead of deleting the folder first, so that yours stay.
+- Where items lie on each other in Customise, a press picks the smallest and the next press the one under it. "On the dash"
+  lists all of them. In front and Behind say which one is seen. Fuel has the look Ring: only its sign with a ring
+  around it, as full as the tank. Both glow red from 15% down.
 - The dash button on an open app shows it on the dash cluster. Open the app again to bring it back.
 
 Music mode: the note in the player

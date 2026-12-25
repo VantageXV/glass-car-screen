@@ -21,7 +21,7 @@ window.rolling = (e, kept, hold) => {
 };
 
 window.carCluster = c => {
-  const { $, P, I, esc, pill, views, act, draw, toast, W, dial, arrows, lamp, sym, meter, wiper, gauge } = c;
+  const { $, P, I, esc, pill, views, act, draw, toast, W, dial, arrows, lamp, sym, meter, wiper, gauge, ring } = c;
   P.dash = 'M3 17a9 9 0 0 1 18 0zM12 17l3-5M7 14h.01M17 14h.01M12 9.500v.01';
   P.minus = 'M5 12h14';
   const say = (k, n) => `<small>${n}</small><b data-t="${k}"></b>`;
@@ -38,8 +38,9 @@ window.carCluster = c => {
     wipers: ['Wipers', ['Icon', 'Text'], t => t ? say('wipers', 'Wipers') : wiper],
     clock: ['Clock', ['Text', 'Icon'], t => t ? plain('clock', I('clock')) : '<b data-t="clock"></b>'],
   };
+  const RINGS = ['fuel', 'health', 'engine', 'body'];
   for (const [k, i, m] of [['fuel', 'fuel', 1], ['health', 'wrench', 1], ['engine', 'engine', 1], ['body', 'car', 1], ['tyres', 'tyre'], ['doors', 'door'], ['hand', 'park'], ['throttle', 'pedal', 1], ['brake', 'brake', 1], ['steer', 'wheel']])
-    KIND[k] = [W[k][0], m ? ['Icon', 'Text', 'Bar', 'Dial'] : ['Icon', 'Text'], t => t == 3 ? gauge(k, i) : t == 1 ? say(k, W[k][0]) : plain(k, sym(k, i)) + (t == 2 ? meter(k) : '')];
+    KIND[k] = [W[k][0], m ? ['Icon', 'Text', 'Bar', 'Dial', ...(RINGS.includes(k) ? ['Ring'] : [])] : ['Icon', 'Text'], t => t == 4 ? ring(k, i) : t == 3 ? gauge(k, i) : t == 1 ? say(k, W[k][0]) : plain(k, sym(k, i)) + (t == 2 ? meter(k) : '')];
   // Other parts of the car screen bring items of their own, some with a function that keeps them up to date.
   for (const [k, v] of Object.entries(c.more || {})) KIND[k] = v;
   // Kind, part of the cluster, middle of the item across and down that part, size, look.
@@ -49,8 +50,8 @@ window.carCluster = c => {
   const MOST = 24, SMALL = .4, LARGE = 3.5;
   const got = carRead('carclus', {}), ok = i => i && KIND[i.k] && 'lcrab'.includes(i.z) && [i.x, i.y, i.s].every(Number.isFinite);
   let n = 0;
-  const make = ([k, z, x, y, s, t]) => ({ id: ++n, k, z, x, y, s, t });
-  const list = (l, def) => Array.isArray(l) ? l.filter(ok).map(i => make([i.k, i.z, i.x, i.y, i.s, KIND[i.k][1][i.t] == null ? 0 : i.t])) : def.map(make);
+  const make = ([k, z, x, y, s, t, f]) => ({ id: ++n, k, z, x, y, s, t, ...(f ? { f } : {}) }); // f: 1 in front of the others, -1 behind them
+  const list = (l, def) => Array.isArray(l) ? l.filter(ok).map(i => make([i.k, i.z, i.x, i.y, i.s, KIND[i.k][1][i.t] == null ? 0 : i.t, [1, -1].includes(i.f) ? i.f : 0])) : def.map(make);
   /** The car has two smaller round gauges too. */
   const small = () => { const s = c.game().car?.small; return Array.isArray(s) && s.length == 6 && s.every(Number.isFinite) && s[2] > 8 && s[5] > 8 ? s : null; };
   const plan = { items: list(got.items, DEF), small: list(got.small, SMALL_TOO) };
@@ -71,8 +72,8 @@ window.carCluster = c => {
   const between = (v, a, b) => a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v));
   /** Its middle and the size of its letters, in pixels of the picture. */
   const spot = (i, w, p) => {
-    const z = p[i.z] || p.c, round = (i.k == 'speed' || i.k == 'rpm') && !i.t || i.t == 3 && 'ab'.includes(i.z);
-    return { x: z.x + i.x * z.w, y: z.y + i.y * z.h, em: i.s * (round ? Math.min(z.w, z.h) / 10 : i.k == 'app' ? Math.min(z.w / 16, z.h / 9) : p.em) };
+    const z = p[i.z] || p.c, round = (i.k == 'speed' || i.k == 'rpm') && !i.t || i.t >= 3 && 'ab'.includes(i.z);
+    return { x: z.x + i.x * z.w, y: z.y + i.y * z.h, em: i.s * (round ? Math.min(z.w, z.h) / (i.t == 4 ? 6.4 : 10) : i.k == 'app' ? Math.min(z.w / 16, z.h / 9) : p.em) };
   };
   const put = (e, k, v) => { if (e.style.getPropertyValue(k) != v) e.style.setProperty(k, v); };
   const place = (box, w, h, g) => {
@@ -90,14 +91,16 @@ window.carCluster = c => {
   };
   const gauges = () => { const g = c.game().car?.gauges; return Array.isArray(g) && g.length == 10 && g.every(Number.isFinite) && g[2] > 20 && g[5] > 20 && g[8] > g[6] && g[9] > g[7] ? [...g, ...(small() || [])] : null; };
   const items = edits => set.items.filter(i => edits || i.k != 'app' || c.app()).map(i => {
-    const h = KIND[i.k][2](i.t), what = `class="cit k-${i.k}" data-i="${i.id}"`;
+    const h = KIND[i.k][2](i.t), what = `class="cit k-${i.k}" data-i="${i.id}"${i.f ? ` style="z-index:${i.f * 9}"` : ''}`;
     return edits ? `<button ${what} data-k="ci-${i.id}" data-a="cpick:${i.id}" aria-label="${KIND[i.k][0]}" aria-pressed="${sel == i.id}">${i.k == 'app' ? h.replace('></', '>' + (c.app() ? c.icon(c.app()) : I('grid')) + '</') : h}<i class="rz"></i></button>` : `<div ${what}>${i.k == 'app' ? h.replace('class', 'id="slot3" class') : h}</div>`;
   }).join('');
 
   // --- now playing: small beside the rest, and larger for a moment when the song or the station changes ---
   let song = null, till = 0, timer = 0;
+  // In the settings' picture only when it is to be seen: there it would lie on what is being set up.
+  let preview = false;
   const grown = (on, moves = true) => {
-    for (const e of document.querySelectorAll('#s3 .k-now, .cprev .k-now')) {
+    for (const e of document.querySelectorAll(preview || !on ? '#s3 .k-now, .cprev .k-now' : '#s3 .k-now')) {
       if (e.classList.contains('up') == on) continue;
       const from = e.offsetWidth;
       e.classList.toggle('up', on);
@@ -112,7 +115,7 @@ window.carCluster = c => {
       }
     }
   };
-  const grow = ms => { till = Date.now() + ms; clearTimeout(timer); timer = setTimeout(() => { grown(false); roll(); }, ms); grown(true); roll(); };
+  const grow = (ms, shown = false) => { if (preview && !shown) grown(false); preview = shown; till = Date.now() + ms; clearTimeout(timer); timer = setTimeout(() => { grown(false); roll(); }, ms); grown(true); roll(); };
   const playing = () => {
     const m = c.now(), all = [...document.querySelectorAll('#s3 .k-now, .cprev .k-now')];
     for (const e of all) {
@@ -165,7 +168,7 @@ window.carCluster = c => {
   const frame = () => { const s = c.size() || size; return s ? [...s, gauges()] : [1536, 498, null]; };
 
   // --- setting it up ---
-  let sel = 0;
+  let sel = 0, chosen = false; // chosen: pressed or taken from the list, so it is the one to drag, whatever else is there
   const one = () => set.items.find(i => i.id == sel);
   const edit = f => v => { const i = one(); if (i) { f(i, v); save(); } };
   const ico = (i, a, t) => `<button class="pill ico" data-k="${a}" data-a="${a}" aria-label="${t}">${I(i)}</button>`;
@@ -173,8 +176,8 @@ window.carCluster = c => {
   views['set-clus'] = () => {
     const i = one(), f = frame(), k = i && KIND[i.k];
     return `<div class="bar"><h2>Dash cluster</h2>${pill('Reset', 'creset')}${pill('Done', 'go:set-disp', 1)}</div><div class="cprev" style="aspect-ratio:${f[0]}/${f[1]}">${outline(f)}${items(true)}</div><div class="g scr">${
-      i ? `<div class="li"><div><b>${k[0]}</b><small>${Math.round(i.s * 100)}%</small></div>${k[1].length > 1 ? pill(k[1][i.t], 'clook:') : ''}${ico('minus', 'csize:-1', 'Smaller')}${ico('plus', 'csize:1', 'Larger')}${pill('Remove', 'crm:')}</div><div class="li"><div><b>Move</b><small>Or drag it</small></div>${ico('left', 'cmove:l', 'Left')}${ico('up', 'cmove:u', 'Up')}${ico('down', 'cmove:d', 'Down')}${ico('right', 'cmove:r', 'Right')}</div>`
-        : '<div class="li"><div><b>Pick an item to change it</b><small>Drag it to move it, and its corner to resize it</small></div></div>'}<div class="li adds"><div><b>Add</b></div><div class="ps">${Object.entries(KIND).filter(([k]) => k != 'app' || !set.items.some(i => i.k == 'app')).map(([k, v]) => pill(v[0], 'cadd:' + k)).join('')}</div></div><div class="li"><div><b>Now playing grows</b><small>When the song or station changes</small></div>${[[0, 'Off'], [3, '3 s'], [5, '5 s'], [8, '8 s']].map(([v, t]) => pill(t, 'cgrow:' + v, set.grow == v)).join('')}</div><div class="li"><div><b>Needles</b></div>${Object.keys(NEEDLE).map(k => pill(k[0].toUpperCase() + k.slice(1), 'cneedle:' + k, set.needle == k)).join('')}</div></div>`;
+      i ? `<div class="li"><div><b>${k[0]}</b><small>${Math.round(i.s * 100)}%</small></div>${ico('minus', 'csize:-1', 'Smaller')}${ico('plus', 'csize:1', 'Larger')}${pill('Remove', 'crm:')}</div>${k[1].length > 1 ? `<div class="li adds"><div><b>Look</b></div><div class="ps">${k[1].map((n, t) => pill(n, 'clook:' + t, i.t == t)).join('')}</div></div>` : ''}<div class="li"><div><b>Move</b><small>Or drag it</small></div>${ico('left', 'cmove:l', 'Left')}${ico('up', 'cmove:u', 'Up')}${ico('down', 'cmove:d', 'Down')}${ico('right', 'cmove:r', 'Right')}</div>`
+        : '<div class="li"><div><b>Pick an item to change it</b><small>Drag it to move it, and its corner to resize it</small></div></div>'}${i ? `<div class="li"><div><b>Where they overlap</b></div>${pill('In front', 'cfront:', i.f == 1)}${pill('Behind', 'cback:', i.f == -1)}</div>` : ''}<div class="li adds"><div><b>On the dash</b><small>To pick one that is under another</small></div><div class="ps">${set.items.map(i => pill(KIND[i.k][0], 'cpick:' + i.id, i.id == sel)).join('')}</div></div><div class="li adds"><div><b>Add</b></div><div class="ps">${pill('Fuel ring', 'cadd:fuel.4')}${Object.entries(KIND).filter(([k]) => k != 'app' || !set.items.some(i => i.k == 'app')).map(([k, v]) => pill(v[0], 'cadd:' + k)).join('')}</div></div><div class="li"><div><b>Now playing grows</b><small>When the song or station changes</small></div>${[[0, 'Off'], [3, '3 s'], [5, '5 s'], [8, '8 s']].map(([v, t]) => pill(t, 'cgrow:' + v, set.grow == v)).join('')}</div><div class="li"><div><b>Needles</b></div>${Object.keys(NEEDLE).map(k => pill(k[0].toUpperCase() + k.slice(1), 'cneedle:' + k, set.needle == k)).join('')}</div></div>`;
   };
   /** Moves an item to a place on the picture. It then belongs to the part it is nearest to. */
   const moveTo = (i, x, y, snap) => {
@@ -188,24 +191,38 @@ window.carCluster = c => {
   const room = () => set.items.length < MOST || (toast('The cluster is full. Remove something first'), false);
   const add = k => { const i = make([k, 'c', .5, k == 'app' ? .47 : .5, 1, 0]); set.items.push(i); return i; };
   Object.assign(act, {
-    cpick: v => { sel = sel == v && !moved ? 0 : +v; moved = false; },
-    clook: edit(i => { i.t = (i.t + 1) % KIND[i.k][1].length; }),
+    cpick: v => { sel = sel == v ? 0 : +v; chosen = true; },
+    cfront: edit(i => { i.f = i.f == 1 ? 0 : 1; }), cback: edit(i => { i.f = i.f == -1 ? 0 : -1; }),
+    clook: edit((i, v) => { i.t = KIND[i.k][1][+v] ? +v : 0; }),
     csize: edit((i, v) => { i.s = +between(i.s * (v > 0 ? 1.1 : 1 / 1.1), SMALL, LARGE).toFixed(2); }),
     cmove: edit((i, v) => { const [w, h, g] = frame(), a = spot(i, w, parts(w, h, g)), d = h * .03; moveTo(i, a.x + (v == 'l' ? -d : v == 'r' ? d : 0), a.y + (v == 'u' ? -d : v == 'd' ? d : 0)); }),
     crm: () => { const i = one(); if (!i) return; const at = set.items.indexOf(i); set.items.splice(at, 1); sel = 0; save(); toast(KIND[i.k][0] + ' removed', () => { set.items.splice(at, 0, i); save(); }); if (i.k == 'app') c.appGone(); },
-    cadd: k => { if (!KIND[k] || !room()) return; sel = add(k).id; save(); if (k == 'app' && !c.app()) toast('Open an app and press its dash button to show it here'); },
+    cadd: v => { const [k, t] = v.split('.'); if (!KIND[k] || !room()) return; const i = add(k); if (KIND[k][1][+t]) i.t = +t; sel = i.id; chosen = true; save(); if (k == 'app' && !c.app()) toast('Open an app and press its dash button to show it here'); },
     creset: () => { const was = set.items; set.items = (small() ? SMALL_TOO : DEF).map(make); if (c.app()) needsApp(); sel = 0; save(); toast('The cluster is as it came', () => { set.items = was; save(); }); },
-    cgrow: v => { set.grow = +v; save(); if (set.grow) setTimeout(() => grow(set.grow * 1000), 60); },
+    cgrow: v => { set.grow = +v; save(); if (set.grow) setTimeout(() => grow(set.grow * 1000, true), 60); },
     cneedle: v => { set.needle = v; save(); },
   });
   const needsApp = () => { if (!set.items.some(i => i.k == 'app')) { add('app'); save(); } };
+  /** The items at a point of the settings' picture, the smallest first. A small one can also be pressed right beside it. */
+  const under = (box, x, y) => {
+    const near = Math.max(6, box.clientHeight / 40), found = [];
+    for (const e of box.querySelectorAll('.cit')) {
+      const i = set.items.find(i => i.id == e.dataset.i), r = e.getBoundingClientRect(), [w, h] = [r.width / 2, r.height / 2], [dx, dy] = [Math.abs(x - r.left - w), Math.abs(y - r.top - h)];
+      const more = Math.min(w, h) < 24 ? near : 0, round = e.querySelector('.dial,.rg');
+      if (i && (round ? Math.hypot(dx, dy) <= w + more : dx <= w + more && dy <= h + more)) found.push([w * h, i]);
+    }
+    return found.sort((a, b) => a[0] - b[0]).map(f => f[1]);
+  };
   // Dragging. The page may be drawn anew meanwhile, so nothing holds on to an element.
   let drag = null, moved = false;
   document.addEventListener('pointerdown', e => {
-    const el = e.target.closest?.('.cprev .cit'), i = el && set.items.find(i => i.id == el.dataset.i);
-    if (!i || e.button) return;
-    const b = el.closest('.cprev').getBoundingClientRect(), [w, h, g] = frame(), k = w / b.width, a = spot(i, w, parts(w, h, g));
-    drag = { i, id: e.pointerId, k, a, b, x: e.clientX, y: e.clientY, s: i.s, size: !!e.target.closest('.rz') };
+    const box = e.target.closest?.('.cprev');
+    if (!box || e.button) return;
+    // What is picked already stays so while it is dragged, also from under another one.
+    const all = under(box, e.clientX, e.clientY), rz = !!e.target.closest('.rz'), i = rz || chosen && all.includes(one()) ? one() : all[0];
+    if (!i) return;
+    const b = box.getBoundingClientRect(), [w, h, g] = frame(), k = w / b.width, a = spot(i, w, parts(w, h, g));
+    drag = { i, id: e.pointerId, k, a, b, x: e.clientX, y: e.clientY, s: i.s, size: rz, all };
     moved = false;
   });
   addEventListener('pointermove', e => {
@@ -220,11 +237,15 @@ window.carCluster = c => {
   });
   for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => {
     if (!drag || e.pointerId != drag.id) return;
-    const { i } = drag; drag = null;
-    if (!moved) return;
-    save(); sel = i.id;
-    setTimeout(() => { if (moved) { moved = false; draw(); } }, 30); // let go beside it, there is no click
+    const { i, all, size } = drag; drag = null;
+    if (moved) { save(); if (sel != i.id) chosen = false; sel = i.id; }
+    // A press picks the smallest one there, and the next press there the one under it.
+    else if (!size && t == 'pointerup' && all.length) chosen = true, sel = all.length == 1 && sel == i.id ? 0 : all[(all.findIndex(a => a.id == sel) + 1) % all.length].id;
+    moved = false;
+    setTimeout(draw); // (after the click, which does nothing here)
   });
+  // The pointer goes by what is under it, above: a click would only ever reach what is on top.
+  document.addEventListener('click', e => { if (e.detail && e.target.closest?.('.cprev')) { e.stopPropagation(); e.preventDefault(); } }, true);
 
   const css = document.createElement('style');
   css.textContent = `
@@ -234,13 +255,13 @@ window.carCluster = c => {
 .cit b{font-size:1.75em;font-weight:600}.cit .hu{font-size:4.6em;line-height:1}.cit small{font-size:1.1em;color:var(--dim)}.cit .ln{display:flex;align-items:center;gap:.4em}.cit .ln svg{font-size:2em}.cit .sy svg{font-size:2em}
 .cit .dial{width:10em;max-width:none}.cit .inds{width:14em}.cit .mt{width:7em}.k-ind{z-index:4}.k-app{z-index:2}.k-now{z-index:3}
 :is(#s3,.cprev) .dial .nd path{stroke:var(--needle,var(--nc,var(--bad)))}:is(#s3,.cprev) .dial .nd .fl{fill:var(--needle,var(--nc,var(--bad)));stroke:none}
-.ap{width:16em;height:9em;background:#000;border-radius:.4em;overflow:hidden;position:relative;display:grid;place-items:center}.ap canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}.cprev .ap{background:rgba(var(--lift),.122)}.cprev .ap svg{font-size:3em}
+.ap{width:16em;height:9em;background:#000;border-radius:.4em;overflow:hidden;position:relative;display:grid;place-items:center}.ap canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}.cprev .ap{background:rgba(var(--lift),.122)}.cprev .ap{place-items:start;padding:.5em;box-sizing:border-box}.cprev .ap svg{font-size:1.7em}.cprev .ap .ic{font-size:.6em}
 .nw{display:flex;align-items:center;gap:.6em;max-width:14em;text-align:left}.nw>div{display:grid;gap:.1em;min-width:0}.cit .nw b,.cit .nw small{overflow:hidden;text-overflow:ellipsis}#s3 .nw :is(b,small){text-overflow:clip}#s3 .nw :is(b,small) i{font-style:normal;display:inline-block}#s3 .up .nw b i{display:inline}.cit .nw b{font-size:1.15em}.cit .nw small{font-size:.95em}.cit .nw small:empty{display:none}
 .pc{position:relative;flex:none;width:2.9em;height:2.9em;border-radius:.45em;overflow:hidden;background:rgba(var(--lift),.122)}.pc :is(img,svg){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pc .bk{display:none}.pc .logo{object-fit:contain}.pc .bars{transform:scale(1.34)}.nw.tx .pc,.nil .pc{display:none}
 #s3 .nil{display:none}.under{visibility:hidden}
 .up{left:var(--bx);top:var(--by);font-size:var(--bf)}.up .nw{width:15.2em;max-width:none;background:#000;padding:.35em .4em;gap:.8em}.up .pc{width:5.4em;height:5.4em;border-radius:.6em}.cit.up .nw b{font-size:1.5em;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.cit.up .nw small{font-size:1.15em}.up .nw.tx{justify-content:center;text-align:center}
 .zn{position:absolute;border:1px dashed rgba(var(--lift),.200);border-radius:.6em}.zn.ring{border-radius:50%}
-.cprev .cit{cursor:grab;touch-action:none}.cprev .cit>*{pointer-events:none}.cprev .cit>.rz{pointer-events:auto;display:none;font-size:max(1em,12px)}.cprev .cit[aria-pressed=true]{outline:2px solid #fff;outline-offset:2px;border-radius:.3em}.cprev .cit[aria-pressed=true]>.rz{display:block;right:-.6em;bottom:-.6em}.cprev .nil{opacity:.6}
+.cprev .cit{cursor:grab;touch-action:none}.cprev .cit>*{pointer-events:none}.cprev .cit>.rz{pointer-events:auto;display:none;font-size:max(1em,12px)}.cprev .cit[aria-pressed=true]{z-index:20!important;outline:2px solid #fff;outline-offset:2px;border-radius:.3em}.cprev .cit[aria-pressed=true]>.rz{display:block;right:-.6em;bottom:-.6em}.cprev .nil{opacity:.6}
 #s.pad .cprev .cit:focus{outline:3px solid var(--good);outline-offset:4px;border-radius:.3em;box-shadow:none}
 .adds{align-items:flex-start}.ps{display:flex;flex-wrap:wrap;gap:.5em;flex:4!important}.ps .pill{height:2.6em}`;
   document.head.append(css);

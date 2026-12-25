@@ -58,6 +58,7 @@ window.carOS = c => {
     const d = car();
     for (const e of document.querySelectorAll('.dsp [data-t]')) { const v = GET[e.dataset.t](d), t = v == null ? '–' : String(v); if (e.textContent != t) e.textContent = t; }
     for (const e of document.querySelectorAll('.dsp [data-w]')) { const v = BAR[e.dataset.w](d), w = (v == null ? 0 : pct(v)) + '%'; if (e.style.width != w) e.style.width = w; e.classList.toggle('low', v != null && v < .2 && !/rpm|throttle|brake|temp/.test(e.dataset.w)); }
+    for (const e of document.querySelectorAll('.dsp [data-ring]')) drawRing(e, d);
     for (const e of document.querySelectorAll('.dsp [data-has]')) e.hidden = GET[e.dataset.has](d) == null;
     for (const e of document.querySelectorAll('.dsp [data-tone]')) { const t = TONE[e.dataset.tone]?.(d) || ''; if (e.dataset.c != t) e.dataset.c = t; }
     for (const e of document.querySelectorAll('.dsp [data-auto]')) e.hidden = e.dataset.auto == 'wipers' ? c.game().fn?.wipers != 'auto' : !d.lightsAuto;
@@ -76,6 +77,15 @@ window.carOS = c => {
     const arc = (a, b) => `M${at(a, 43)}A43 43 0 ${(b - a) * SWEEP > 180 ? 1 : 0} 1 ${at(b, 43)}`, red = BAR[k] && !/rpm|throttle|brake/.test(k) ? .2 : 0;
     const l = styleOf('fuel'), own = Object.entries({ '--fc': l.faceColor, '--rim': l.rimColor, '--tk': l.color, '--nc': l.needleColor, '--rdc': l.redColor }).filter(x => x[1]).map(x => x.join(':')).join(';');
     return `<div class="dial gd" data-g="${k}"><svg viewBox="0 0 100 100" aria-hidden="true" style="${own}"><circle class="fc" cx="50" cy="50" r="49"/><path class="tr" d="${arc(0, 1)}"/>${red ? `<path class="tr rd" d="${arc(0, red)}"/>` : ''}${[0, .25, .5, .75, 1].map(v => `<path class="tk" d="M${at(v, 44)}L${at(v, v % .5 ? 37 : 34)}" stroke-width="${v % .5 ? 2.4 : 4}"/>`).join('')}<g class="nd"><path d="M50 29 50 7"/></g></svg>${sym(k, i)}</div>`;
+  };
+
+  /** Only its sign with a ring around it, as full as the car's level. Both glow red when that is low: the fuel at 15%. */
+  const LOW = { fuel: .15, health: .25, engine: .25, body: .25 };
+  const ring = (k, i) => `<div class="rg" data-ring="${k}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle class="lv" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="0 200" transform="rotate(-90 50 50)"/></svg><i>${I(i)}</i></div>`;
+  const drawRing = (e, d) => {
+    const k = e.dataset.ring, v = BAR[k](d), at = v == null ? 0 : pct(v), t = at + ' 200', l = e.querySelector('.lv');
+    if (l.getAttribute('stroke-dasharray') != t) { l.setAttribute('stroke-dasharray', t); l.style.visibility = at ? '' : 'hidden'; }
+    e.classList.toggle('low', v != null && at <= LOW[k] * 100);
   };
 
   // --- pictures for the car's data. "Icon" shows these, "Text" shows words ---
@@ -451,6 +461,7 @@ ${TILES.map(tile).join('')}</div>`;
 #sb.ed .w{cursor:grab;outline:.1em dashed rgba(var(--lift),.251);outline-offset:.2em;touch-action:none}#sb.ed .w input,#sb.ed .w button{pointer-events:none}
 .flat .w{flex:none;min-width:4em}.rz{position:absolute;right:0;bottom:0;width:1.7em;height:1.7em;cursor:nwse-resize;touch-action:none}.rz::after{content:'';position:absolute;right:.25em;bottom:.25em;width:.6em;height:.6em;border:solid #fff;border-width:0 .2em .2em 0}.flat .w .dial{width:5.2em}.flat .w.half .dial{width:4.2em}.flat .w .big{font-size:2.7em}.flat .w input{width:10em;height:1.6em}.flat .w button{width:3em;height:3em}.flat .inds{gap:1em}
 .held{opacity:.6;background:rgba(var(--lift),.149)}
+.rg{position:relative;width:6em;aspect-ratio:1;color:var(--ring,var(--ink))}.rg>svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round;overflow:visible}.rg circle:not(.lv){opacity:.18}.rg i{position:absolute;inset:0;display:grid;place-items:center;line-height:0}.rg i svg{width:1em;height:1em;font-size:2.7em}.rg.low{color:var(--ring-low,#ff3b30);filter:drop-shadow(0 0 .28em var(--ring-low,#ff3b30)) drop-shadow(0 0 .8em var(--ring-low,#ff3b30))}
 .gd{position:relative}.gd .sy{position:absolute;inset:0;display:grid;place-items:center}.dial.gd .nd path{stroke-width:7}.dial.gd .tr{stroke-width:6}.dial.gd .sy svg{width:1em;height:1em;font-size:3.7em}.dial.gd .sy path{stroke:currentColor}.mt{width:100%;height:.5em;border-radius:1em;background:rgba(var(--lift),.180);overflow:hidden}.mt i{display:block;height:100%;width:0;background:var(--on);border-radius:1em}.mt i.low{background:var(--bad)}
 .inds{display:flex;justify-content:space-around;width:100%}.ind{color:rgba(var(--lift),.188);font-style:normal;line-height:0}.ind svg{font-size:2.6em}.ind.on{color:var(--good);animation:blink .8s steps(1) infinite}
 @keyframes blink{50%{color:rgba(var(--lift),.188)}}
@@ -490,5 +501,5 @@ ${TILES.map(tile).join('')}</div>`;
   return { add: (k, v) => { W[k] = v; if (!row(k)) bar.rows.push([k, 0, 0, 0, 1]); },
     /** For a text field in an app: `el` is one of ours that stands for it, `down`: it is in the lower half. */
     write: (el, down) => { if (kb.hidden && may()) openKb({ el }, down); },
-    edits: writes, typesIn, wiper, sample, W, dial, arrows, lamp, sym, meter, gauge, off, room, heard, paint, drawn, ask, told, units, clock, bar: () => !sb.hidden };
+    edits: writes, typesIn, wiper, sample, W, dial, arrows, lamp, sym, meter, gauge, ring, off, room, heard, paint, drawn, ask, told, units, clock, bar: () => !sb.hidden };
 };

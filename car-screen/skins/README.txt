@@ -104,7 +104,7 @@ The map's colours are variables, with these for the dark map: :root { --map: #18
 --map-road: #3a4a5b; --map-wide: #66798d; --map-dirt: #4b4639; --map-way: #4c9dff; --map-way-edge: #1c4f94;
 --map-me: #4c9dff; --map-text: #c3d0dc; --map-halo: #101820; --map-house: #293949; --map-house-edge: #394c5e }. Buildings you
 can go into are --map-inside and --map-inside-edge; left out, they follow the colour of your buttons. The light map has its own, which begin with --day-map
-(--day-map-road and so on). Houses that you own, from apps and mods, are --map-mine. --map-turn is the sign with the next turn. --map-limit and --map-limit-ink are the speed limit sign, --map-limit-over and --map-limit-over-ink the same while you are too fast.
+(--day-map-road and so on). Houses that you own, from apps and mods, are --map-mine. --map-turn is the sign with the next turn. --map-limit and --map-limit-ink are the speed limit sign, --map-limit-over and --map-limit-over-ink the same while you are too fast. --ring is the fuel ring on the dash cluster, --ring-low its colour while the fuel is low.
 The player's colour comes from the picture of what plays (--art and --art2 on #np). To leave it as plain glass:
 #np.mood::before { display: none }
 The radio's on demand episodes: #eps (the list), #eps .li (one of them; [aria-current=true] is the one that plays),

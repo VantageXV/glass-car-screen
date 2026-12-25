@@ -5,7 +5,7 @@
 **A real, working touchscreen for the dashboards of GTA VI's cars.**
 Maps with the game's own streets, YouTube and Spotify through the car's speakers, the game's radio, live telemetry, and switches for the doors, windows and lights.
 
-![Version](https://img.shields.io/badge/version-0.32.1_beta-2f8bff)
+![Version](https://img.shields.io/badge/version-0.33.0_beta-2f8bff)
 ![Game](https://img.shields.io/badge/game-1.0.2.1-444)
 ![Platform](https://img.shields.io/badge/Windows-10_%7C_11-444)
 ![Loads with](https://img.shields.io/badge/loads_with-VISE_%7C_LarpMoreBetter-1fae7a)
@@ -102,7 +102,7 @@ You need the game in version **1.0.2.1**, on Windows 10 or 11, with Microsoft Ed
 [VISE](https://github.com/letilav0/VISE) loads plugins into the Windows builds it supports, so this way isn't tied to one of them.
 
 1. Install [VISE for Windows](https://github.com/letilav0/VISE/releases) 0.9.10 or newer, as its page says: its files go beside your build's own `.exe`.
-2. Get `glass-car-screen-0.32.1-VISE.zip` from [Releases](../../releases).
+2. Get `glass-car-screen-0.33.0-VISE.zip` from [Releases](../../releases).
 3. Put its `plugins` and `car-screen` folders in that same folder, and let Windows merge `plugins`.
 
 ```
@@ -114,7 +114,7 @@ the folder with your build's .exe
 
 ### LarpMoreBetter 0.8.1, without VISE
 
-1. Get `glass-car-screen-0.32.1-LarpMoreBetter.zip` from [Releases](../../releases).
+1. Get `glass-car-screen-0.33.0-LarpMoreBetter.zip` from [Releases](../../releases).
 2. Put its `mods` and `car-screen` folders beside `larp-launcher.exe`.
 
 Then start the game as always, get in one of the four cars, start the engine and press **F2** or **LB + RB**.

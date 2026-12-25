@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.33.0
+
+- Dash cluster: everything can be picked while customising, also under an app's window or a dial, by pressing again or from a list; items can go in front or behind
+- Dash cluster: a fuel ring, which glows red from 15% down; the same look for condition, engine and bodywork
+
 ## 0.32.1
 
 - Maps follows the car each time it opens, also after you moved the map by hand

@@ -1066,7 +1066,7 @@ input[type=range].grab{outline:.25em solid var(--good)!important;outline-offset:
     full: () => { wide = true; if (dsp.app() == 'tv') dsp.fill(); else setFull('app'); } });
   let soon = 0; // (what draws may be what asked)
   const later = () => { if (!soon) soon = setTimeout(() => { soon = 0; draw(); drawSeek(); }); };
-  const dash = window.carCluster({ more: { ...fn.items, ...guests.kinds }, own: () => inCar && guests.own('cluster'), $, P, I, esc, pill, views, act, draw, toast, W: os.W, dial: os.dial, arrows: os.arrows, lamp: os.lamp, wiper: os.wiper, sym: os.sym, meter: os.meter, gauge: os.gauge,
+  const dash = window.carCluster({ more: { ...fn.items, ...guests.kinds }, own: () => inCar && guests.own('cluster'), $, P, I, esc, pill, views, act, draw, toast, W: os.W, dial: os.dial, arrows: os.arrows, lamp: os.lamp, wiper: os.wiper, sym: os.sym, meter: os.meter, gauge: os.gauge, ring: os.ring,
     game: () => game, icon: H.icon, app: () => dsp.capp(), size: () => dsp.size2(), again: () => dsp.tell(), appGone: () => dsp.uncap(),
     /** What plays, or what was playing before it was paused. */
     now: () => {
