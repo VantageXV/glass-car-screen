@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.34.0
+
+- The screen can be split into two, three or four parts, each with an app of its own, in every car: drag apps from part to part by their title, and the lines between them to give one more room
+
 ## 0.33.0
 
 - Dash cluster: everything can be picked while customising, also under an app's window or a dial, by pressing again or from a list; items can go in front or behind

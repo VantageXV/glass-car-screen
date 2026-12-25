@@ -1,4 +1,4 @@
-GLASS CAR SCREEN 0.33.0: THE MANUAL
+GLASS CAR SCREEN 0.34.0: THE MANUAL
 
 Windows 10 or 11, with Microsoft Edge, Chrome or another Chromium browser. How to install it is in the README beside
 this folder.
@@ -138,6 +138,15 @@ Apps, mods and redesigns by others
 - Skins can bring a home screen, Telemetry and dash cluster of their own: Settings > Skins > Its own pages.
 - To make your own: docs\For developers.md, the examples in apps (off until you turn them on), and
   "Try apps without the game.cmd", which opens the car screen in a window with a made-up car.
+
+Up to four apps at once, in every car
+- The button with four squares on it, at the top of an app and in Open apps, or Settings > Screens > Split the screen:
+  two side by side, one large and two small, or four parts. An empty part lists your apps: press one and it opens there.
+- Drag an app by its title to another part and the two change places. The button with two bars on it does the same.
+- Drag the lines between the parts to give one more room. They stop at a third, a half and two thirds.
+- The square gives one app the whole screen; the next split brings the others back. The cross empties a part, and takes
+  an empty one away.
+- A video fills its own part only. Each website that is open takes some of the PC, so close those you don't need.
 
 Tall screens (such as the Benefactor Schafter S)
 - Two apps at once, one in the top half and one in the bottom half. Drag an app by its title well into the other half,

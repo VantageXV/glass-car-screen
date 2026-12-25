@@ -302,7 +302,7 @@ The same things as a script, each as one line:
 
 | Line | When |
 | --- | --- |
-| `{"op":"hello","id":…,"version":1,"carScreen":"0.33.0"}` | The link is made |
+| `{"op":"hello","id":…,"version":1,"carScreen":"0.34.0"}` | The link is made |
 | `{"op":"now","car":{…},"place":{…}}` | Something that you listen to changed. Only the topics that changed are there |
 | `{"op":"pressed","place":…,"button":…}` or `{"op":"pressed","row":…,"button":…}` | A button on a card or in the panel |
 | `{"op":"changed","row":…,"value":…}` | A switch, slider, choice or field in the panel |

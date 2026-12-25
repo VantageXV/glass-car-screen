@@ -160,7 +160,7 @@ const other=a=>H.other?H.other(a):`<div class="bar"><h2>${A[a][0]}</h2></div><di
 
 function keep(el,html){const w=H.typing?.()||document.activeElement,held=w?.id&&w.tagName=='INPUT'&&w.type!='range'&&el.contains(w)&&[w.id,w.value,w.selectionStart];const k=document.activeElement?.dataset?.k,had=el.contains(document.activeElement),sc=el.querySelector('.scr')?.scrollTop;el.innerHTML=html;if(sc&&el.querySelector('.scr'))el.querySelector('.scr').scrollTop=sc;if(had){const f=[...el.querySelectorAll('[data-k]')].find(e=>e.dataset.k==k)||(el.id=='view'&&el.querySelector('button'));f&&f.focus({preventScroll:true})}if(held){const n=el.querySelector('#'+held[0]);if(n&&n.value!=held[1]){n.value=held[1];n.setSelectionRange?.(held[2],held[2])}}}
 function draw(){const s=$('#s');s.classList.toggle('left',S.side=='left');s.classList.toggle('slim',S.slim);s.style.setProperty('--glass',S.glass/100);
- keep($('#dock'),(H.dock||[['home','home','Home'],['apps','grid','Apps'],['store','bag','Get apps'],['radio','radio','Game radio'],['settings','gear','Settings']]).map(d=>`<button data-k="d-${d[0]}" data-a="go:${d[0]}" aria-label="${d[2]}" aria-current="${S.view==d[0]}">${I(d[1])}</button>`).join(''));
+ keep($('#dock'),(H.dock||[['home','home','Home'],['apps','grid','Apps'],['store','bag','Get apps'],['radio','radio','Game radio'],['settings','gear','Settings']]).map(d=>`<button data-k="d-${d[0]}" data-a="${d[3]||'go:'+d[0]}" aria-label="${d[2]}" aria-current="${S.view==d[0]}">${I(d[1])}</button>`).join(''));
  if(!H.hold?.())keep($('#view'),(views[S.view]||(()=>other(S.view)))());
  const n=now(),r=S.src=='radio';
  keep($('#np'),`<div class="src"><button data-k="n-ph" data-a="src:phone" aria-pressed="${!r}">Apps</button><button data-k="n-ra" data-a="src:radio" aria-pressed="${r}">Game radio</button>${H.np?.()||''}</div><button id="art" data-k="art" data-a="go:${n.app}" aria-label="Open what is playing">${n.pic||art(n.hue)}</button><div id="tx"><div id="tt"></div><div id="ta"></div></div><div id="tl"><div id="bar"><i></i></div><div class="tm"><span id="t1"></span><span id="t2"></span></div></div><div class="ct"><button data-k="pv" data-a="step:-1" aria-label="${r?'Previous station':'Previous'}">${I('prev',1)}</button><button class="pp" data-k="pp" data-a="pp" aria-label="${n.on?(r?'Turn radio off':'Pause'):'Play'}">${I(r?'off':n.on?'pause':'play',!r)}</button><button data-k="nx" data-a="step:1" aria-label="${r?'Next station':'Next'}">${I('next',1)}</button></div>`);
@@ -185,12 +185,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 document.addEventListener('input',e=>{if(e.target.id=='q'){const c=e.target.selectionStart;q=e.target.value;draw();$('#q').setSelectionRange(c,c)}if(e.target.id=='gl'){S.glass=+e.target.value;$('#s').style.setProperty('--glass',S.glass/100);save()}});
 // The arrows (a controller's too). Up and down go row by row and keep their column; left and right stay in their row.
 // Another panel is next only once this one has nothing more that way.
-const PANEL='#dock,#view,#v2,#np,#mini,#snap,#kb,#pick,#sb';
+const PANEL='#dock,#view,#v2,.part,#layouts,#np,#mini,#snap,#kb,#pick,#sb';
 let aim={};
 const nextTo=(f,D,root,other)=>{
  const v=D[1],panel=f.closest(PANEL),c=f.getBoundingClientRect(),S=v?['top','bottom','left','right']:['left','right','top','bottom'],to=v||D[0],[a0,a1,b0,b1]=S,who=f.dataset.k||f;
  const mid=(r,i,j)=>(r[i]+r[j])/2,at=aim.who==who&&aim.v==!!v?aim.at:mid(c,b0,b1),size=r=>r[a1]-r[a0];
- const near=[],far=[],showing=(o,r)=>{const b=o.closest('.scr,.scroll,#view,#v2'),q=b&&b.getBoundingClientRect();return !q||mid(r,'top','bottom')>q.top-1&&mid(r,'top','bottom')<q.bottom+1};
+ const near=[],far=[],showing=(o,r)=>{const b=o.closest('.scr,.scroll,#view,#v2,.part'),q=b&&b.getBoundingClientRect();return !q||mid(r,'top','bottom')>q.top-1&&mid(r,'top','bottom')<q.bottom+1};
  for(const o of root.querySelectorAll(H.stops||'button,input')){
   if(o==f||o.disabled||!o.offsetParent)continue;
   const r=o.getBoundingClientRect(),gap=to>0?r[a0]-c[a1]:c[a0]-r[a1];

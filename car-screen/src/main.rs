@@ -38,6 +38,7 @@ static PAGE: &str = include_str!("../ui/index.html");
 static LINK: &str = include_str!("../ui/link.js");
 static OS: &str = include_str!("../ui/os.js");
 static DISPLAYS: &str = include_str!("../ui/displays.js");
+static PARTS: &str = include_str!("../ui/parts.js");
 static CLUSTER: &str = include_str!("../ui/cluster.js");
 static SKINS: &str = include_str!("../ui/skins.js");
 static CARFN: &str = include_str!("../ui/carfn.js");
@@ -348,7 +349,7 @@ fn serve(s: TcpStream, phone: &Arc<Phone>) -> io::Result<()> {
     }
     match path {
         "/" => {
-            let page = PAGE.replacen("<script>{", &format!("<script>window.CAR='{key}';window.CARAPPS='/app/{app_key}/';window.CARSTATE={};window.CARSITES={};\n{OS}\n{DISPLAYS}\n{CLUSTER}\n{CARFN}\n{MAPS}\n{TV}\n{GUESTS_PAGE}\n{SKINS}\n{LINK}</script>\n<script>{{", state().replace('<', "\\u003c"), WEB.get().is_none() && views::available()), 1);
+            let page = PAGE.replacen("<script>{", &format!("<script>window.CAR='{key}';window.CARAPPS='/app/{app_key}/';window.CARSTATE={};window.CARSITES={};\n{OS}\n{PARTS}\n{DISPLAYS}\n{CLUSTER}\n{CARFN}\n{MAPS}\n{TV}\n{GUESTS_PAGE}\n{SKINS}\n{LINK}</script>\n<script>{{", state().replace('<', "\\u003c"), WEB.get().is_none() && views::available()), 1);
             // (A frame can't take itself elsewhere.)
             answer_with(s, "200 OK", "text/html; charset=utf-8", &format!("X-Frame-Options: DENY\r\nContent-Security-Policy: frame-src http://127.0.0.1:{PORT}/app/{app_key}/\r\n"), &page)
         }

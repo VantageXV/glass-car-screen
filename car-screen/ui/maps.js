@@ -726,7 +726,7 @@ ${places.map((p, i) => `<div class="li"><i class="ci">${I(p.i)}</i><div><b>${esc
     if (f?.id == 'mapfind' && e.key == 'Enter' && (!e.isTrusted || !c.pad())) { $('.mapl button')?.focus(); return true; }
     if (f?.className != 'mapb') {
       if (e.key == 'Escape' && f?.closest?.('.mapc')) { pin = null; draw(); return true; }
-      if (e.key == 'Escape' && mode != 'map' && $('#kb').hidden && c.shown().some(v => v == 'map') && f?.closest?.('#view,#v2')) { if (title) title = ''; else mode = mode == 'edit' ? 'places' : 'map'; draw(); return true; }
+      if (e.key == 'Escape' && mode != 'map' && $('#kb').hidden && c.shown().some(v => v == 'map') && f?.closest?.('#view,#v2,.part')) { if (title) title = ''; else mode = mode == 'edit' ? 'places' : 'map'; draw(); return true; }
       return false;
     }
     if (e.key == 'Enter') {

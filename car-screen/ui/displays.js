@@ -40,7 +40,9 @@ window.carDisplays = c => {
 
   /** Two displays, or one that is high enough for two halves. */
   const twin = () => inCar && !!size[1];
-  const high = () => { const a = inCar && !twin() && size[0]; return !!a && a[0] < a[1] * 1.1; };
+  const upright = () => { const a = inCar && !twin() && size[0]; return !!a && a[0] < a[1] * 1.1; };
+  /** (In more parts than two it is like any other: parts.js.) */
+  const high = () => upright() && !parts.on();
   const two = () => twin() || high();
   const main = () => twin() && set.main ? 1 : 0;
   const other = () => 1 - main();
@@ -51,12 +53,12 @@ window.carDisplays = c => {
   /** Also before it is open: the car screen has just started. */
   // The game brings the displays one after the other, so it takes a moment to know which ones a car has.
   let settled = false, settling = 0;
-  const keeps = a => inCar && (set.app == a && (two() || !settled) || set.cluster && set.capp == a && !!(size[2] || !settled));
+  const keeps = a => parts.has(a) || inCar && (set.app == a && (two() || !settled) || set.cluster && set.capp == a && !!(size[2] || !settled));
   const music = () => two() && set.music && !app();
   const lit = () => !!app() || music();
   /** One display, and not a high one: its music mode is that what plays fills it until it is touched, and again a while after. */
   const onlyOne = () => inCar && !!size[0] && !two();
-  const fills = () => onlyOne() && set.fills;
+  const fills = () => onlyOne() && set.fills && !parts.on();
   /** The display's page is one half of it. */
   const split = () => high() && lit();
   /** In words: where the page is, or where the other display is. */
@@ -107,7 +109,7 @@ window.carDisplays = c => {
     }
     s2.classList.toggle('in', high());
     lay(s3, set.cluster ? area[2] : null);
-    s.classList.toggle('tall', dims()[0] < dims()[1] * 1.1);
+    s.classList.toggle('tall', dims()[0] < dims()[1] * 1.1 && !parts.on());
   };
   const heard = m => {
     if (m.op == 'game') return gauged();
@@ -121,7 +123,7 @@ window.carDisplays = c => {
   let full = false, touched = Date.now(), shown = '';
   const ico = (i, a, t, on) => `<button class="pill ico" data-k="${a}" data-a="${a}" aria-label="${t}"${on == null ? '' : ` aria-pressed="${on}"`}>${I(i)}</button>`;
   /** The button that takes an app to the other display. */
-  const mover = a => (high() ? halves(a) : two() ? ico('swap', 'move:' + a, `Move to the ${here(app() == a ? main() : other())}`) : '') + (capp() == a ? '' : toDash(a));
+  const mover = a => parts.on() && parts.has(a, true) ? parts.mover(a) + (capp() == a ? '' : toDash(a)) : (split() ? '' : parts.on() ? parts.mover(a) : parts.button()) + (high() ? halves(a) : two() ? ico('swap', 'move:' + a, `Move to the ${here(app() == a ? main() : other())}`) : '') + (capp() == a ? '' : toDash(a));
   const setFull = on => {
     if (full == on) return;
     full = on;
@@ -151,6 +153,7 @@ window.carDisplays = c => {
       if (k) (v2.querySelector(`[data-k="${CSS.escape(k)}"]`) || v2.querySelector('button'))?.focus();
     }
     v2.hidden = !a;
+    parts.drawn();
     for (const [e, up] of [[hops[0], main() == 1], [hops[1], main() == 0]]) {
       e.hidden = high() || set.edge || !lit() || !c.game().panel;
       e.classList.toggle('up', up);
@@ -166,7 +169,7 @@ window.carDisplays = c => {
   };
   const goThere = () => (v2.querySelector('canvas') || s2.querySelector(a2())).focus();
   const a2 = () => app() ? '#v2 button' : '.pp';
-  const inOther = () => lit() && s2.contains(document.activeElement);
+  const inOther = () => parts.contains(document.activeElement) || lit() && s2.contains(document.activeElement);
   const enterOther = () => { if (!lit()) return toast(high() ? 'Only one app shows. Snap it to a half, or turn on music mode' : `The ${here(other())} is off. Move an app there, or turn on music mode`); touched = Date.now(); setTimeout(goThere, 60); };
   const looked = e => {
     if (!twin()) return;
@@ -178,7 +181,7 @@ window.carDisplays = c => {
 
   act.move = a => {
     const was = app();
-    c.leaveFull(); back(a);
+    c.leaveFull(); back(a); parts.closed(a);
     full = false; touched = Date.now();
     if (was == a) { set.app = ''; c.show(a); }
     else {
@@ -190,8 +193,8 @@ window.carDisplays = c => {
     if (c.game().panel == 'pad') setTimeout(() => app() == a ? goThere() : c.enter(), 80);
   };
   /** Told instead of opening it a second time. */
-  const there = a => { back(a); if (!a || a != app()) return false; toast(`${c.nameOf(a)} is on the ${here(other())}`); if (c.game().panel == 'pad') enterOther(); return true; };
-  const closed = a => { if (set.capp == a) { set.capp = ''; keep(); } if (set.app == a) { set.app = ''; keep(); } };
+  const there = a => { back(a); if (parts.there(a)) return true; if (!a || a != app()) return false; toast(`${c.nameOf(a)} is on the ${here(other())}`); if (c.game().panel == 'pad') enterOther(); return true; };
+  const closed = a => { parts.closed(a); if (set.capp == a) { set.capp = ''; keep(); } if (set.app == a) { set.app = ''; keep(); } };
   act.music = v => {
     if (onlyOne()) {
       set.fills = v == null ? !set.fills : v == '1'; keep();
@@ -212,6 +215,12 @@ window.carDisplays = c => {
   };
   act.cluster = v => { set.cluster = v == '1'; keep(); };
 
+  /** What the page shows, as an app. */
+  const shows = () => PAGE(S.view) ? S.view : c.appOf(S.view);
+  const parts = window.carParts({ ...c, upright, halved: () => split(),
+    /** The app in the other half, which leaves it for one of the parts. */
+    half: () => { const a = upright() && app(); if (a) set.app = ''; return a || ''; }, halves: a => { if (a) { set.app = ''; act.move(a); } }, can: () => inCar && !!mine(), s, set, keep, ico, PAGE, shows });
+
   // --- the two halves of a high display: the line between them, dragging an app by its title, and pairs ---
   const SNAPS = [1 / 3, .5, 2 / 3], LEAST = .27;
   const at = () => Math.min(1 - LEAST, Math.max(LEAST, set.at || .5)); // the top half's part
@@ -220,8 +229,6 @@ window.carDisplays = c => {
   P.one = 'M5 3h14v18H5z';
   P.pair = 'M12 4l2.500 5 5.500.800-4 3.900.900 5.500L12 16.600l-4.900 2.600.900-5.500-4-3.900 5.500-.800z';
   P.s0 = 'M5 3h14v18H5zM5 9h14'; P.s1 = 'M5 3h14v18H5zM5 12h14'; P.s2 = 'M5 3h14v18H5zM5 15h14';
-  /** What the page shows, as an app. */
-  const shows = () => PAGE(S.view) ? S.view : c.appOf(S.view);
   const halves = a => split() && (a == app() || a == shows())
     ? ico('flip', 'flip', 'Swap top and bottom') + ico('one', 'whole:' + a, 'Use the whole screen')
     : ico('half', 'move:' + a, `Snap to the ${here(other())}`);
@@ -242,7 +249,7 @@ window.carDisplays = c => {
     menu.hidden = !offered;
     if (!offered) return;
     const html = SNAPS.map((r, i) => ico('s' + i, 'snapat:' + i, ['Smaller on top', 'Two equal halves', 'Larger on top'][i], Math.abs(at() - r) < .01)).join('')
-      + '<i></i>' + ico('flip', 'flip', 'Swap top and bottom') + (app() && shows() ? ico('pair', 'pair', 'Keep this pair on home', paired() >= 0) : '') + ico('one', 'whole', 'One app only');
+      + '<i></i>' + ico('flip', 'flip', 'Swap top and bottom') + (app() && shows() ? ico('pair', 'pair', 'Keep this pair on home', paired() >= 0) : '') + ico('l4', 'layout:4', 'Four parts') + ico('one', 'whole', 'One app only');
     if (menu.dataset.h == html) return;
     const k = menu.contains(document.activeElement) && document.activeElement.dataset.k;
     menu.dataset.h = html; menu.innerHTML = html;
@@ -345,7 +352,7 @@ window.carDisplays = c => {
 
   // --- telemetry without anything beside it, until it is turned off again ---
   let alone = localStorage.carsolo == '1';
-  const solo = () => alone && S.view == 'car' && !c.isFull() && !split();
+  const solo = () => alone && S.view == 'car' && !c.isFull() && !split() && !parts.on();
   act.solo = () => { alone = !alone; localStorage.carsolo = alone ? '1' : '0'; };
   const tools = there => (there || split() ? '' : ico(alone ? 'shrink' : 'wide', 'solo', 'Full screen', alone)) + mover('car');
 
@@ -359,6 +366,7 @@ window.carDisplays = c => {
     c.leaveFull();
     if (set.capp && set.capp != a) c.video(set.capp, false);
     if (set.app == a) { set.app = ''; full = false; }
+    parts.closed(a);
     if (c.appOf(S.view) == a) S.view = 'home';
     set.capp = a;
     c.dash().needsApp(); c.video(a, true); keep();
@@ -376,6 +384,7 @@ window.carDisplays = c => {
     row('Dash cluster', inCar && !size[2] ? 'This car shows its own for now' : 'Ours takes the place of the car’s, and can be set up as you like', 'cluster', +set.cluster, [[0, 'The car’s own'], [1, 'Ours']]).replace(/<\/div>$/, pill('Customise', 'go:set-clus') + '</div>')
     + row('Music mode', h ? 'Now playing gets a half to itself while no app is there' : onlyOne() ? 'What plays fills the screen while you don’t touch it, and gets small again when you do' : of(`Now playing gets the ${here(other())} to itself`), 'music', +(onlyOne() ? set.fills : set.music), ON, can || h || onlyOne())
     + (h ? row('Halves', 'This screen is high enough for two apps. Drag an app by its title to the top or the bottom, and the line between them to give one more room', 'flipto', +set.up, [[1, 'First app on top'], [0, 'At the bottom']]) + row('Player line', 'What plays, in one line above the dock while two apps show', 'strip', +set.strip, ON) + (set.pairs.length ? `<div class="li"><div><b>Pairs</b><small>Press one to take it off home</small></div>${set.pairs.map((p, i) => pill(esc(named(p)), 'unpair:' + i)).join('')}</div>` : '') : '')
+    + row('Split the screen', 'Up to four apps at once. Drag an app by its title to another part, and the lines between them to give one more room', 'layout', parts.on() ? parts.count() : split() ? 2 : 1, [[1, 'Off'], [2, 'Two'], [3, 'Three'], [4, 'Four']])
     + row('Switch at the edge', of('Past the edge, the pointer and the highlight go on to the other screen'), 'edge', +set.edge, ON, can)
     + row('Main screen', of('Where home and your apps are'), 'mainscr', set.main, [[0, 'Upper'], [1, 'Lower']], can)}</div>`; };
   const entry = () => ({ 'set-disp': ['Screens', 'swap', 'Dash cluster, music mode, the main screen'], 'set-res': ['Resolution', 'sharp', 'How sharp each screen is drawn, from half to double'] });
@@ -414,9 +423,9 @@ window.carDisplays = c => {
 #snapto{position:absolute;z-index:6;left:1em;right:1em;border-radius:1.8em;background:rgba(var(--lift),.22);box-shadow:inset 0 0 0 .2em rgba(var(--lift),.8);pointer-events:none}
 #s#s.split:not(.full) .bar{min-height:2.9em;gap:.6em;flex-wrap:nowrap}#s.split:not(.full) .bar h2{font-size:1.6em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#s.split:not(.full) .bar .pill{height:2.9em}#s.split:not(.full) .bar .ico{width:2.9em}#s.split:not(.full) :is(#view,#v2){gap:.45em}
 #s.tall:not(.split) .bar h2,#s.split .bar h2{cursor:grab;touch-action:none}
-#s#s:is(.split,.line):not(.full,.nonp) #np{display:grid;grid-template:auto auto/3.4em minmax(0,1fr) auto;gap:0 1em;align-items:center;padding:.5em .8em .5em .6em;border-radius:1.5em;container-type:normal}
-#s#s:is(.split,.line):not(.full,.nonp) #np :is(.src,#tl){display:none}#s#s:is(.split,.line):not(.full,.nonp) #art{grid-area:1/1/3/2;width:3.4em;height:3.4em;min-height:0;max-height:none;border-radius:.8em}#s#s:is(.split,.line):not(.full,.nonp) #tx{grid-area:1/2/3/3}#s#s:is(.split,.line):not(.full,.nonp) #tt{font-size:1.35em}#s#s:is(.split,.line):not(.full,.nonp) #ta{font-size:1.1em}
-#s#s:is(.split,.line):not(.full,.nonp) .ct{grid-area:1/3/3/4;margin:0;gap:.3em;flex-direction:row}#s#s:is(.split,.line):not(.full,.nonp) .ct button{width:3.2em;height:3.2em}
+#s#s:is(.split,.line,.parts):not(.full,.nonp) #np{display:grid;grid-template:auto auto/3.4em minmax(0,1fr) auto;gap:0 1em;align-items:center;padding:.5em .8em .5em .6em;border-radius:1.5em;container-type:normal}
+#s#s:is(.split,.line,.parts):not(.full,.nonp) #np :is(.src,#tl){display:none}#s#s:is(.split,.line,.parts):not(.full,.nonp) #art{grid-area:1/1/3/2;width:3.4em;height:3.4em;min-height:0;max-height:none;border-radius:.8em}#s#s:is(.split,.line,.parts):not(.full,.nonp) #tx{grid-area:1/2/3/3}#s#s:is(.split,.line,.parts):not(.full,.nonp) #tt{font-size:1.35em}#s#s:is(.split,.line,.parts):not(.full,.nonp) #ta{font-size:1.1em}
+#s#s:is(.split,.line,.parts):not(.full,.nonp) .ct{grid-area:1/3/3/4;margin:0;gap:.3em;flex-direction:row}#s#s:is(.split,.line,.parts):not(.full,.nonp) .ct button{width:3.2em;height:3.2em}
 #s#s.line:not(.full,.nonp) #np{grid-template-columns:3.4em minmax(0,1fr) auto 3.2em 3.2em}#s#s.line:not(.full,.nonp) #np#np .src{display:contents}#s#s.line:not(.full,.nonp) #np#np .src>:not(#mm,#bm){display:none}#s#s.line:not(.full,.nonp) #bm{grid-area:1/5/3/6}#s#s.line:not(.full,.nonp) #mm{grid-area:1/4/3/5}#s#s.line:not(.full,.nonp) :is(#mm,#bm){width:3.2em;height:3.2em;min-height:0;border-radius:50%}
 #s#s.split.nostrip:not(.full,.nonp) #np{display:none}
 #s#s.split.full{grid-template:minmax(0,var(--ra)) minmax(0,var(--rb))/minmax(0,1fr);row-gap:.25em}#s#s.split.full #view,#s#s.split.full #np{grid-row:1}#s#s.split.full #s2{grid-row:2}#s#s.split.full.up :is(#view,#np){grid-row:2}#s#s.split.full.up #s2{grid-row:1}#s#s.split.full #s2 #np{grid-row:1}
@@ -432,14 +441,16 @@ window.carDisplays = c => {
   document.head.append(css);
 
   return { look: looked, scale, keeps, capp, dash, uncap: () => back(set.capp), size2: () => size[2],
-    two, app, music, fills, lit, heard, drawn, dims, mover, idle, touch, there, closed, solo, tools, entry, tell, inOther, enterOther, icon: ico, name: () => here(other()), split, pairs, high,
+    two, app, music, fills, lit, heard, drawn, dims, mover, idle, touch, there, closed, solo, tools, entry, tell, inOther, enterOther, icon: ico, name: () => here(other()), split: () => split() || parts.on(), pairs, high, parts,
+    /** The pages and apps that show now. */
+    shown: () => [S.view, app(), ...parts.apps()],
     /** Which side the keyboard goes when something is typed at `e`: over the half that isn't typed in. */
     keysUp: e => split() ? s2.contains(e) != set.up : null,
     /** The miniplayer let go at `y`, or on its way: near an edge it becomes a half. */
     dropping: (a, y, end) => { const [t, h] = span(), p = (y - t) / h, z = !high() || split() ? 0 : p < .03 ? 1 : p > .97 ? 2 : 0; if (end || !z) ghost.hidden = true; else show(z); if (end && z) { drop(a, z); draw(); } return !!z; },
-    fresh: () => { told = ''; tell(); }, full: () => full, fill: () => { touched = Date.now(); setFull(true); }, el: s2,
+    fresh: () => { told = ''; tell(); }, full: () => full || parts.isFull(), fill: () => { touched = Date.now(); setFull(true); }, el: s2,
     /** Whether a place on the page belongs to the other display. */
-    isThere: e => s2.contains(e.target),
+    isThere: e => s2.contains(e.target) || parts.contains(e.target),
     main: () => focus == main(),
   };
 };

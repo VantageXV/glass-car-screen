@@ -28,7 +28,7 @@ window.carLink = ({ H, $, S, A, P, I, C, art, pill, esc, views, act, draw, toast
   P.big = 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7';
   P.globe = 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18';
   P.gauge = 'M4 18a9 9 0 1 1 16 0M12 14l4-5';
-  const dock = () => [['home', 'home', 'Home'], ['apps', 'grid', 'Apps'], ['recents', 'layers', 'Open apps'], local() ? [BROWSER, 'globe', 'Browser'] : ['store', 'bag', 'Get apps'], ['radio', 'radio', 'Game radio'], ['fn', 'ajar', 'Car controls'], ['settings', 'gear', 'Settings']];
+  const dock = () => [['home', 'home', 'Home'], ['apps', 'grid', 'Apps'], ['recents', 'layers', 'Open apps'], local() ? [BROWSER, 'globe', 'Browser'] : ['store', 'bag', 'Get apps'], ['radio', 'radio', 'Game radio'], ['fn', 'ajar', 'Car controls'], ['settings', 'gear', 'Settings']].flatMap(d => d[0] == 'settings' && dsp.parts.on() ? [['layouts', 'l4', 'Split the screen', 'layouts'], d] : [d]);
   Object.defineProperty(H, 'dock', { get: dock });
   const C2 = ['#c9372c', '#2b7fd0', '#16834a', '#a03c78', '#a8691c', '#3b5bb5', '#1f8a70', '#5a6670'];
   const hash = t => [...t].reduce((n, c) => (n * 31 + c.codePointAt(0)) >>> 0, 7);
@@ -67,7 +67,7 @@ window.carLink = ({ H, $, S, A, P, I, C, art, pill, esc, views, act, draw, toast
   Object.assign(S, { apps: [], view: 'home', src: 'phone', on: false });
 
   const send = m => events?.readyState == 1 && (events.send(JSON.stringify(m)), true);
-  const nameOf = a => names[a] || a;
+  const nameOf = a => names[a] || A[a]?.[0] || a;
 
   // --- the page's parts ---
   const SAY = {
@@ -293,10 +293,10 @@ window.carLink = ({ H, $, S, A, P, I, C, art, pill, esc, views, act, draw, toast
       return toast('Sign in there if you like. The car stays signed in.');
     }
     if (!(p in slot)) {
-      const near = open.filter(a => !dsp.keeps(a)), old = near.length > 1 && !dsp.keeps(p) ? near.at(-1) : null; // two, and one on another display
+      const near = open.filter(a => !dsp.keeps(a)), old = near.length > 1 && !dsp.keeps(p) || open.length > 3 ? near.at(-1) || open.at(-1) : null; // two, and one on another display
       open = open.filter(a => a != old);
       slot[p] = old ? slot[old] : [0, 1, 2, 3].find(n => !open.some(a => slot[a] == n));
-      if (old) delete slot[old];
+      if (old) { delete slot[old]; dsp.closed(old); }
     }
     const fresh = open.includes(p) && info[slot[p]];
     use(p);
@@ -315,12 +315,12 @@ window.carLink = ({ H, $, S, A, P, I, C, art, pill, esc, views, act, draw, toast
   };
   const show = p => { use(p); S.view = p == STORE ? 'store' : p; };
   const mini = () => {
-    if (!ready() || away || ['recents', 'settings', 'bar', 'units', 'add', 'fn', 'map', 'tv'].includes(S.view) || guests.is(S.view) || S.view.startsWith('set-') || (S.view == 'car' && !media.playing) || full == 'card' || lent || dsp.solo()) return '';
+    if (!ready() || away || ['recents', 'settings', 'bar', 'units', 'add', 'fn', 'map', 'tv'].includes(S.view) || guests.is(S.view) || S.view.startsWith('set-') || (S.view == 'car' && !media.playing) || full == 'card' || lent || dsp.solo() || dsp.parts.on()) return '';
     const m = appOf(S.view);
     return open.find(a => a != m && a != dsp.app() && a != dsp.capp()) || '';
   };
-  views.recents = () => `<div class="bar"><h2>Open apps</h2></div>` + (!ready() ? say() : open.length
-    ? `<div id="cards">${open.map(a => `<div class="g card"><div class="hd">${H.icon(a)}<b>${esc(nameOf(a))}</b>${dsp.mover(a)}<button class="x" data-k="x-${a}" data-a="close:${a}" aria-label="Close ${esc(nameOf(a))}">${I('x')}</button></div><div class="shot" data-live="${a}">${a == dsp.app() ? `<p class="empty">On the ${dsp.name()}</p>` : a == dsp.capp() ? '<p class="empty">On the dash cluster</p>' : ''}</div><button class="over" data-k="o-${a}" data-a="show:${a}" aria-label="Open ${esc(nameOf(a))}"></button></div>`).join('')}</div>`
+  views.recents = () => `<div class="bar"><h2>Open apps</h2>${dsp.parts.can() ? dsp.icon('l4', 'layouts', 'Split the screen') : ''}</div>` + (!ready() ? say() : open.length
+    ? `<div id="cards">${open.map(a => `<div class="g card"><div class="hd">${H.icon(a)}<b>${esc(nameOf(a))}</b>${dsp.mover(a)}<button class="x" data-k="x-${a}" data-a="close:${a}" aria-label="Close ${esc(nameOf(a))}">${I('x')}</button></div><div class="shot" data-live="${a}">${dsp.parts.has(a) ? `<p class="empty">In the ${dsp.parts.name(a)}</p>` : a == dsp.app() ? `<p class="empty">On the ${dsp.name()}</p>` : a == dsp.capp() ? '<p class="empty">On the dash cluster</p>' : ''}</div><button class="over" data-k="o-${a}" data-a="show:${a}" aria-label="Open ${esc(nameOf(a))}"></button></div>`).join('')}</div>`
     : '<div class="g"><p class="empty">No apps are open. The last two you use show here.</p></div>');
   const { go } = act;
   act.go = a => { if (!a || !(a in views || A[a]) || dsp.there(a)) return; if (S.view == 'store' && a != 'store') { store = true; send({ op: 'apps' }); } if (a != 'add') find = ''; go(a); if (appOf(a)) { launch(appOf(a)); if (game.panel == 'pad') setTimeout(enter); } };
@@ -446,8 +446,8 @@ window.carLink = ({ H, $, S, A, P, I, C, art, pill, esc, views, act, draw, toast
 @ .ct{flex-direction:row;justify-content:flex-start;gap:2.4em;grid-area:4/2}@ .ct button{font-size:min(2.6cqw,4.4cqh)}
 @container (max-aspect-ratio:1){@ #art{grid-area:1/1/2/3;width:min(100cqw,36cqh);justify-self:center;align-self:end}@ #tx{grid-area:2/1/3/3;text-align:center}@ #tl{grid-area:3/1/4/3}@ .ct{grid-area:4/1/5/3;justify-content:center}}`.replaceAll('@', where);
   const css = document.createElement('style');
-  css.textContent = ':is(#slot,#slot2){flex:1;min-height:0;border-radius:1.8em;overflow:hidden;background:#000}:is(#slot,#slot2) canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;touch-action:none}:is(#slot,#slot2) canvas:focus-visible{outline-offset:-3px}.bar .pill:focus-visible{outline-offset:-3px}'
-    + '#slot,#slot2,.shot,#mini .in{position:relative}.shot canvas,#mini canvas{width:100%;height:100%;object-fit:contain;display:block}'
+  css.textContent = ':is(#slot,#slot2,[id^=slotp]){flex:1;min-height:0;border-radius:1.8em;overflow:hidden;background:#000}:is(#slot,#slot2,[id^=slotp]) canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;touch-action:none}:is(#slot,#slot2,[id^=slotp]) canvas:focus-visible{outline-offset:-3px}.bar .pill:focus-visible{outline-offset:-3px}'
+    + '#slot,#slot2,[id^=slotp],.shot,#mini .in{position:relative}.shot canvas,#mini canvas{width:100%;height:100%;object-fit:contain;display:block}'
     + 'body.only #s{aspect-ratio:auto;width:100vw;height:100vh}';
   css.textContent += `
 .early{display:flex;gap:1em;align-items:stretch}.early>.li{flex:1;min-width:0}.early>.app{flex:none;width:7em}
@@ -504,7 +504,7 @@ input[type=range].grab{outline:.25em solid var(--good)!important;outline-offset:
 [data-a^='keys:'][data-want]:not([aria-pressed=true]){box-shadow:inset 0 0 0 .18em var(--on)}
 ::view-transition-group(*){animation-duration:.35s}`;
   document.head.append(css);
-  const role = p => !p ? '' : p == dsp.app() ? 'other' : p == dsp.capp() ? 'cluster' : p == appOf(S.view) ? 'main' : p == mini() ? 'mini' : '';
+  const role = p => !p ? '' : dsp.parts.has(p) ? 'part' : p == dsp.app() ? 'other' : p == dsp.capp() ? 'cluster' : p == appOf(S.view) ? 'main' : p == mini() ? 'mini' : '';
   class Screen {
     constructor(n) {
       this.n = n; this.sent = ''; this.dec = null; this.codec = ''; this.down = new Set();
@@ -561,7 +561,7 @@ input[type=range].grab{outline:.25em solid var(--good)!important;outline-offset:
     /** Puts the picture where its app shows now. */
     place() {
       const a = this.app, r = a && role(a);
-      const to = r == 'other' ? $('#slot2') : r == 'cluster' ? $('#slot3') : r == 'main' ? $('#slot') : r == 'mini' ? $('#mini .in') : S.view == 'recents' && [...document.querySelectorAll('.shot')].find(e => e.dataset.live == a);
+      const to = r == 'part' ? dsp.parts.slot(a) : r == 'other' ? $('#slot2') : r == 'cluster' ? $('#slot3') : r == 'main' ? $('#slot') : r == 'mini' ? $('#mini .in') : S.view == 'recents' && [...document.querySelectorAll('.shot')].find(e => e.dataset.live == a);
       if (!to) return this.cv.remove();
       if (this.cv.parentNode != to) { const f = document.activeElement == this.cv; to.append(this.cv); if (f) this.cv.focus({ preventScroll: true }); }
     }
@@ -572,7 +572,7 @@ input[type=range].grab{outline:.25em solid var(--good)!important;outline-offset:
       // A website gets a window near its size here, so that its text stays readable.
       // On a display drawn larger or smaller than by itself it has the same size, and only its points are finer or coarser.
       const by = this.web ? dsp.scale(as) : 1;
-      const w = this.web ? Math.min(2560, Math.max(as == 'mini' || as == 'cluster' ? 560 : 800, Math.round(r.width / by * (as == 'cluster' || (as == 'other' ? dsp.full() : full) ? 1 : 1.25) / 8) * 8)) : as == 'mini' ? 720 : 1240, h = Math.min(2560, Math.max(200, Math.round(w * r.height / r.width / 8) * 8));
+      const w = this.web ? Math.min(2560, Math.max(['mini', 'cluster', 'part'].includes(as) ? 560 : 800, Math.round(r.width / by * (as == 'cluster' || (as == 'other' ? dsp.full() : full || dsp.parts.isFull(this.app)) ? 1 : 1.25) / 8) * 8)) : as == 'mini' ? 720 : 1240, h = Math.min(2560, Math.max(200, Math.round(w * r.height / r.width / 8) * 8));
       const k = Math.min(by, 4096 / Math.max(w, h)), [pw, ph] = [w, h].map(n => Math.round(n * k / 2) * 2);
       if (this.sent != pw + 'x' + ph || this.by != k) { this.sent = pw + 'x' + ph; this.by = k; send({ op: 'size', s: this.n, w: pw, h: ph, k: Math.round(k * 100), web: this.web }); this.film((this.view ? this.rate : this.stream?.getVideoTracks()[0]?.n) || 30); }
     }
@@ -715,7 +715,7 @@ input[type=range].grab{outline:.25em solid var(--good)!important;outline-offset:
     $('#t2').textContent = d ? clock(d) : '';
   };
   // --- the controller: the game says when it holds the panel, and sends keys ---
-  H.stops = '.hop, #dock button, :is(#view,#v2) button, :is(#view,#v2) input, :is(#slot,#slot2) canvas, #mini button, #split button, #snap button, #ask button, #np button, #np input, #kb button, #pick button, #sb:not(.ed) input, #sb:not(.ed) button, .xf:not([hidden])';
+  H.stops = '.hop, #dock button, :is(#view,#v2,.part) button, :is(#view,#v2,.part) input, :is(#slot,#slot2,[id^=slotp]) canvas, #layouts button, #mini button, #split button, #snap button, #ask button, #np button, #np input, #kb button, #pick button, #sb:not(.ed) input, #sb:not(.ed) button, .xf:not([hidden])';
   const LABELS = { select: 'A', back: 'B', menu: 'Y', play: 'X', cursor: 'R3' };
   const key = k => esc(game.labels?.[k] || LABELS[k]);
   const btn = (k, t) => `<span><i class="k${k.length > 1 ? ' w' : ''}">${k}</i>${t}</span>`;
@@ -864,8 +864,8 @@ input[type=range].grab{outline:.25em solid var(--good)!important;outline-offset:
   if (inCar) css.textContent += '.row{grid-template-columns:repeat(5,minmax(0,1fr))}.row .app:nth-child(n+6){display:none}.app span{font-size:1em}';
   /** The size of the letters, which sets all other sizes. A sidebar that always shows takes its share. */
   const letters = () => {
-    const [x, y] = os.room(), [w, h] = dsp.dims(), tall = $('#s').classList.contains('tall'); // higher than wide
-    const f = Math.min(w / ((inCar ? tall ? 34 : 62 : 84) + x), h / ((inCar ? tall ? 46 : 31 : 47.25 * (w / h > 1.9 ? 0.86 : 1)) + y)) + 'px', st = $('#s').style;
+    const [x, y] = os.room(), [w, h] = dsp.dims(), many = dsp.parts.count(), tall = $('#s').classList.contains('tall'); // higher than wide
+    const f = Math.min(w / ((inCar ? tall ? 34 : many > 1 ? w < h * 1.1 ? 60 : many > 2 ? 80 : 74 : 62 : 84) + x), h / ((inCar ? tall ? 46 : many > 1 ? w < h * 1.1 ? 60 : many > 2 ? 44 : 38 : 31 : 47.25 * (w / h > 1.9 ? 0.86 : 1)) + y)) + 'px', st = $('#s').style;
     if (st.fontSize != f) st.fontSize = f;
   };
   // Blurring what is behind the glass again for every picture is most of the work, and nothing
@@ -914,7 +914,12 @@ input[type=range].grab{outline:.25em solid var(--good)!important;outline-offset:
     s.classList.toggle('vtop', top);
     if (top) s.style.setProperty('--vs', Math.min(2.4, Math.max(1.6, v)).toFixed(3));
   };
-  const setFull = (to, a) => change(() => {
+  const setFull = (to, a) => {
+    // A part of a split display is all that a video gets there.
+    if (dsp.parts.on()) { if (to == 'app') return dsp.parts.fill(a || appOf(S.view) || S.view); if (to || !full) return; }
+    return wholly(to, a);
+  };
+  const wholly = (to, a) => change(() => {
     // A video may have been left playing behind another page, and is lent the screen.
     if (a && a != appOf(S.view)) { lent = S.view; S.view = a == STORE ? 'store' : a; }
     else if (!to && lent) { S.view = lent; lent = ''; }
@@ -936,6 +941,7 @@ input[type=range].grab{outline:.25em solid var(--good)!important;outline-offset:
     if (full == 'app' && !lent && !appOf(S.view) && !(S.view == 'tv' && tv.on())) setFull(''); // it was for the app that showed
     if (big && !full && S.view != big) { big = ''; draw(); }
     dsp.idle();
+    if (dsp.parts.on()) { if (full) wholly(''); return dsp.parts.idle(); }
     if (full) look(); // the video may have come later, or another display is in use now
     const on = air() || (ready() && media.title && media.playing);
     if (on) quiet = 0;
@@ -958,6 +964,13 @@ input[type=range].grab{outline:.25em solid var(--good)!important;outline-offset:
       const at = e.screenX + ',' + e.screenY, moved = mouse && at != mouse; // a layout change alone also sends this
       mouse = at;
       if (!moved) return;
+    }
+    if (dsp.parts.on()) { // its parts wake together
+      touched = Date.now();
+      const hid = dsp.parts.wake();
+      if (e.type == 'pointerdown') swallow = hid;
+      if (hid) { if (e.type != 'pointermove') { e.preventDefault(); e.stopPropagation(); } setTimeout(draw); }
+      return;
     }
     if (e.type == 'keydown' ? dsp.inOther() : dsp.isThere(e)) { // the other display keeps its own time
       let hid = dsp.touch();
@@ -1010,7 +1023,7 @@ input[type=range].grab{outline:.25em solid var(--good)!important;outline-offset:
     game: () => game, isOpen: a => a in slot, fill: () => { const on = air() || (ready() && !!media.title); if (on) fillWithMusic(); return on; }, big: () => !!big, watching: a => a == 'tv' ? tv.plays() : ready() && !!media.playing && !!media.video && media.app == a, isFull: () => !!full, wait: () => wait, dash: () => dash,
     leaveFull: () => { if (full) setFull(''); }, measure: () => measure(),
     /** The open app that was used before `a`; and none of those that don't show comes up by itself. */
-    behind: a => open.find(x => x != a && x != dsp.app() && x != dsp.capp()), aside: () => { away = true; },
+    behind: a => open.find(x => x != a && x != dsp.app() && x != dsp.capp() && !dsp.parts.has(x)), aside: () => { away = true; },
     known: a => a in A, open: a => launch(a),
     video: (a, on) => { if (isWeb(a)) toWeb(on && media.video && media.app == a ? 'full' : 'small', a); },
     /** A car with one display has room for two apps. */
@@ -1033,7 +1046,7 @@ input[type=range].grab{outline:.25em solid var(--good)!important;outline-offset:
   };
   let drewLast = 0;
   const guests = window.carGuests({
-    $, S, P, I, H, esc, pill, views, act, draw, toast, send, game: () => game, media: () => media, cover: lentCover, units: () => os.units, shown: () => [S.view, dsp.app()], mover: a => dsp.mover(a),
+    $, S, P, I, H, esc, pill, views, act, draw, toast, send, game: () => game, media: () => media, cover: lentCover, units: () => os.units, shown: () => dsp.shown(), mover: a => dsp.mover(a),
     name: (a, n) => { names[a] = n; A[a] = [esc(n), '', '', '']; }, unname: a => { delete A[a]; }, add: a => { if (!webs.includes(a)) { webs.push(a); keepWebs(); } }, listed: () => list(),
     known: t => { const n = t.toLowerCase(); return Object.keys(A).find(a => a == t || nameOf(a).toLowerCase() == n || a == 'web.' + n) || ''; },
     /** For a home screen of one's own. A skin's pictures of apps are not a frame's to load. */
@@ -1058,12 +1071,12 @@ input[type=range].grab{outline:.25em solid var(--good)!important;outline-offset:
     toWeb, keys: () => keys(),
     typing: () => { const c = screens.find(s => s.cv == document.activeElement); return !!(c?.web && info[c.n]?.typing) || guests.typing(); },
   });
-  const fn = window.carFunctions({ extra: () => guests.controls(), shown: () => [S.view, dsp.app()], mover: a => dsp.mover(a), $, P, I, esc, pill, views, act, draw, toast, send, sym: os.sym, game: () => game });
+  const fn = window.carFunctions({ extra: () => guests.controls(), shown: () => dsp.shown(), mover: a => dsp.mover(a), $, P, I, esc, pill, views, act, draw, toast, send, sym: os.sym, game: () => game });
   const maps = window.carMaps({ sign: i => guests.sign(i, 'pin'), layers: () => guests.layers(), areas: () => guests.areas(), press: (g, p, b) => guests.press(g, p, b), $, P, S, I, esc, pill, views, act, draw, toast, send, units: os.units, icon: H.icon, volume: () => volume, fps: () => fps.ui, game: () => game,
-    shown: () => [S.view, dsp.app()], mover: a => dsp.mover(a), pad: () => game.panel && (game.labels?.select || 'A').length < 2, enter: () => enter(), changed: () => drawHint() });
-  const tv = window.carTV({ $, P, I, esc, pill, views, act, draw, send, inCar, game: () => game, icon: H.icon, volume: () => volume, shown: () => [S.view, dsp.app()], mover: a => dsp.mover(a),
+    shown: () => dsp.shown(), mover: a => dsp.mover(a), pad: () => game.panel && (game.labels?.select || 'A').length < 2, enter: () => enter(), changed: () => drawHint() });
+  const tv = window.carTV({ $, P, I, esc, pill, views, act, draw, send, inCar, game: () => game, icon: H.icon, volume: () => volume, shown: () => dsp.shown(), mover: a => dsp.mover(a),
     audible: () => game.power !== false && (game.hear ?? !!game.engine), quiet: () => { if (said || media.playing) pause(); toPhone(); }, changed: () => later(),
-    full: () => { wide = true; if (dsp.app() == 'tv') dsp.fill(); else setFull('app'); } });
+    full: () => { wide = true; if (dsp.parts.has('tv')) dsp.parts.fill('tv'); else if (dsp.app() == 'tv') dsp.fill(); else setFull('app'); } });
   let soon = 0; // (what draws may be what asked)
   const later = () => { if (!soon) soon = setTimeout(() => { soon = 0; draw(); drawSeek(); }); };
   const dash = window.carCluster({ more: { ...fn.items, ...guests.kinds }, own: () => inCar && guests.own('cluster'), $, P, I, esc, pill, views, act, draw, toast, W: os.W, dial: os.dial, arrows: os.arrows, lamp: os.lamp, wiper: os.wiper, sym: os.sym, meter: os.meter, gauge: os.gauge, ring: os.ring,
@@ -1170,7 +1183,7 @@ input[type=range].grab{outline:.25em solid var(--good)!important;outline-offset:
     if (!/^https?:/.test(m.url)) m.url = was?.url || last[a] || ''; // an error page has no address of its own
     if (addr && a == BROWSER && document.activeElement != addr && os.edits() != addr) addr.value = m.url;
     if (role(a) == 'cluster' && m.m?.video && !m.full && !was?.full) toWeb('full', a); // it only shows, so a video fills it
-    if (role(a) == (dsp.main() ? 'main' : 'other')) os.ask(a, m, was);
+    if (role(a) == (dsp.main() ? 'main' : 'other') || role(a) == 'part') os.ask(a, m, was);
     if (!!m.typing != !!was?.typing) keys();
     const p = m.m;
     // A site that starts by itself after it was opened again is no choice: it doesn't turn the radio off.
@@ -1183,7 +1196,7 @@ input[type=range].grab{outline:.25em solid var(--good)!important;outline-offset:
       if (r.at > 5 && Math.abs(p.at - r.at) > 5 && r.at < p.dur - 5) toWeb('seek', a, { at: r.at });
       if (r.play != null && r.play != p.playing) toWeb(r.play ? 'play' : 'pause', a);
       if (r.play === false) hushed[m.s] = Date.now() + 4000;
-      if ((role(a) == 'main' ? full : role(a) == 'other' && dsp.full()) && p.video) toWeb('full', a);
+      if ((role(a) == 'main' && full || dsp.parts.isFull(a) || role(a) == 'other' && dsp.full()) && p.video) toWeb('full', a);
     }
     if (media.app != a && !(p.playing && !was?.m?.playing) && media.title && site(media.app)?.m) return;
     const now = heard({ ...p, app: a }), same = ['title', 'artist', 'playing', 'app', 'art'].every(k => now[k] == media[k]);

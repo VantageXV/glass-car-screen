@@ -404,7 +404,7 @@ window.carGuests = c => {
 .xp .li{flex-wrap:wrap}.xp .li>div:first-of-type{flex:1 1 9em}.xp .pill .xim{width:1.4em;height:1.4em}.xv{font-size:1.3em;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.li .xm{flex:0 0 10em}.xbad{color:var(--warn)!important}
 .xit{display:grid;justify-items:center;gap:.3em}.xit .sy svg{font-size:2.2em}.xit .xim{width:2.4em;height:2.4em}.xit .mt{display:block;width:6em}`;
   document.head.append(css);
-  for (const e of [$('#view'), $('#v2'), $('#s3')]) if (e) sizes.observe(e);
+  for (const e of [$('#view'), $('#v2'), $('#s3'), ...document.querySelectorAll('.part')]) if (e) sizes.observe(e);
   /** Once the rest of the page is there. */
   const start = () => { load(); setInterval(() => { if (!resting) { feed(); } }, 500); };
   let resting = false, pad = null;
