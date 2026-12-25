@@ -1,4 +1,4 @@
-GLASS CAR SCREEN 0.32.0: THE MANUAL
+GLASS CAR SCREEN 0.32.1: THE MANUAL
 
 Windows 10 or 11, with Microsoft Edge, Chrome or another Chromium browser. How to install it is in the README beside
 this folder.
@@ -68,7 +68,8 @@ Maps
 - The game's own roads and streets, the shops and other places, the waypoint and the game's way to it. The first time, the
   roads fill in from around you outwards while you play. They are kept in the data folder above, on your PC. The names
   of streets and shops come from the game each time.
-- The buttons on the right: keep the map on the car (it comes closer, and moves with it until you press it again, or move
+- The map starts out on the car each time you open it. The buttons on the right: keep it on the car (it comes closer,
+  and moves with it until you press it again, or move
   or zoom the map), zoom, north up or turned with the car, and what the map shows: each kind of place, street names, the
   names of places, close shops as one sign with their number, a dark or light map, or by the time in the game.
 - Buildings, in the shapes of the game's own map; those you can go into stand out in another colour, which follows the

@@ -1,4 +1,4 @@
-GLASS CAR SCREEN 0.32.0, FOR LARPMOREBETTER
+GLASS CAR SCREEN 0.32.1, FOR LARPMOREBETTER
 A working screen for the dashboards of four cars. A beta, by VantageXV. Free software, GPL-3.0-or-later.
 
 This download is for LarpMoreBetter 0.8.1, which loads it by itself. For any other build, take the download for VISE.

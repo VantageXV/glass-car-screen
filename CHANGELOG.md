@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.32.1
+
+- Maps follows the car each time it opens, also after you moved the map by hand
+
 ## 0.32.0
 
 - Maps shows the speed limit of the road you are on, as a sign that turns red while you are too fast; for apps as `limit`

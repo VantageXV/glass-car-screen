@@ -15,7 +15,8 @@ window.carMaps = c => {
   const before2 = read('carmap', {});
   // (The first Maps turned with the car, had fewer steps of zoom, and gas stations were all that could be left out.)
   if (!before2.v) { delete before2.north; delete before2.zoom; if (before2.gas === false) before2.off = ['fuel']; delete before2.gas; }
-  const set = { north: true, follow: true, zoom: 2, off: [], streets: true, limit: true, names: true, group: true, houses: true, inside: true, style: 'night', warn: 15, chime: true, ...before2, v: 2 };
+  const set = { north: true, zoom: 2, off: [], streets: true, limit: true, names: true, group: true, houses: true, inside: true, style: 'night', warn: 15, chime: true, ...before2, v: 2 };
+  delete set.follow; // (kept up to 0.32)
   const keep = () => { localStorage.carmap = JSON.stringify(set); };
   let places = read('carplaces', []).filter(p => p && Number.isFinite(p.x) && Number.isFinite(p.y));
   const keepPlaces = () => { localStorage.carplaces = JSON.stringify(places); };
@@ -223,7 +224,7 @@ window.carMaps = c => {
   const ZOOM = [70, 110, 160, 230, 340, 500, 750, 1100, 1700, 2600, 5000, 11000];
   if (!(set.zoom in ZOOM)) set.zoom = 2;
   /** Whether the map sticks to the car; `look`: a pin is being placed; `only`: a layer that shows from any distance. */
-  let at = null, follow = set.follow, look = false, only = '', due = 0, drawn = 0, tint = null;
+  let at = null, follow = true, look = false, only = '', due = 0, drawn = 0, tint = null;
   const shown = () => cv.isConnected && cv.offsetParent;
   const NIGHT = { map: '#18222d', edge: '#101820', road: '#3a4a5b', wide: '#66798d', dirt: '#4b4639', way: '#4c9dff', 'way-edge': '#1c4f94', me: '#4c9dff', text: '#c3d0dc', halo: '#101820', house: '#293949', 'house-edge': '#394c5e', inside: '', 'inside-edge': '', mine: '#f2b33d' };
   const DAY = { map: '#eceae4', edge: '#cdcac2', road: '#ffffff', wide: '#ffd97d', dirt: '#dccfb2', way: '#2f7bf6', 'way-edge': '#1a55b8', me: '#2f7bf6', text: '#46505a', halo: '#ffffff', house: '#dbd7cd', 'house-edge': '#c9c4b8', inside: '', 'inside-edge': '', mine: '#e08a00' };
@@ -623,7 +624,9 @@ ${places.map((p, i) => `<div class="li"><i class="ci">${I(p.i)}</i><div><b>${esc
 <div class="li"><div><b>Icon</b></div><div class="mapn">${ICONS.map(i => ico(i, 'mic:' + i, i, p.i == i)).join('')}</div></div>
 <div class="li"><div><b>Button on the map</b><small>One press sets the waypoint. The first four show</small></div>${pill('Off', 'mq:0', !p.q)}${pill('On', 'mq:1', !!p.q)}</div></div>`;
   };
-  views.map = () => { made = shape(); return mode == 'places' ? list() : mode == 'find' ? finder() : mode == 'layers' ? layers() : mode == 'edit' && edited ? edit() : map(); };
+  /** Each time Maps opens, and in each car, the map starts on the car again, unless it was opened to show a place. */
+  let opened = false;
+  views.map = () => { if (!opened && !pin) follow = true; made = shape(); return mode == 'places' ? list() : mode == 'find' ? finder() : mode == 'layers' ? layers() : mode == 'edit' && edited ? edit() : map(); };
   views['set-map'] = () => {
     const row = (t, d, k, v, of) => `<div class="li"><div><b>${t}</b>${d ? `<small>${d}</small>` : ''}</div>${of.map(([x, n]) => pill(n, `mset:${k}=${x}`, v == x)).join('')}</div>`, ON = [[0, 'Off'], [1, 'On']];
     return `<div class="bar"><h2>Maps and fuel</h2>${pill('Done', 'go:settings', 1)}</div><div class="g scr">${row('Map direction', '', 'north', +set.north, [[1, 'North up'], [0, 'With the car']])}${row('Look', 'Automatic goes by the time in the game', 'style', set.style, [['night', 'Dark'], ['day', 'Light'], ['auto', 'Automatic']])}${row('Street names', '', 'streets', +set.streets, ON)}${row('Speed limit sign', 'Of the road you are on, red while you are over it', 'limit', +set.limit, ON)}${row('Low fuel warning', 'Offers the way to the nearest gas station', 'warn', set.warn, [[0, 'Off'], [10, '10%'], [15, '15%'], [25, '25%']])}${row('Low fuel sound', '', 'chime', +set.chime, ON)}</div>`;
@@ -632,8 +635,8 @@ ${places.map((p, i) => `<div class="li"><i class="ci">${I(p.i)}</i><div><b>${esc
   act.mlay = k => { set.off = set.off.includes(k) ? set.off.filter(o => o != k) : [...set.off, k]; keep(); };
   act.mall = v => { set.off = v ? [] : Object.keys(LAYERS); keep(); };
   /** A hand moved or zoomed the map: it no longer sticks to the car. */
-  const free = () => { if (follow) { follow = set.follow = false; keep(); } };
-  const stick = () => { follow = set.follow = true; look = false; pin = null; keep(); };
+  const free = () => { follow = false; };
+  const stick = () => { follow = true; look = false; pin = null; };
   act.mfollow = () => { if (follow) free(); else stick(); };
   act.mz = v => { free(); set.zoom = Math.max(0, Math.min(ZOOM.length - 1, set.zoom + +v)); keep(); };
   act.mnorth = () => { set.north = !set.north; keep(); };
@@ -754,6 +757,9 @@ ${places.map((p, i) => `<div class="li"><i class="ci">${I(p.i)}</i><div><b>${esc
   };
   /** After each drawing of the page. */
   const drawnPage = () => {
+    const now = c.shown().includes('map');
+    if (opened && !now) { pin = null; look = false; }
+    opened = now;
     const b = [...document.querySelectorAll('.mapb')].find(e => e.offsetParent);
     if (b && cv.parentNode != b) b.append(cv);
     tint = null;
@@ -828,8 +834,10 @@ ${places.map((p, i) => `<div class="li"><i class="ci">${I(p.i)}</i><div><b>${esc
       gather(); later(); return false;
     }
     if (m.op != 'place') return false;
+    const had = !!me;
     me = m.v && Number.isFinite(m.v.x) && Number.isFinite(m.v.y) ? m.v : null;
     if (!me) way = [];
+    else if (!had && !pin && !follow) { stick(); if (shown()) return true; }
     // The horn, pressed since the way to a gas station is offered, takes it.
     if (honks != null && !ask.hidden && me?.honks > honks) settle(true);
     if (!shown()) return c.shown().includes('map') && mode == 'map' && shape() != made;
